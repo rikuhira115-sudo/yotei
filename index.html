@@ -130,10 +130,10 @@ header{margin:0 0 8px;min-height:44px;justify-content:flex-end}
 @keyframes petBounce{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-12px) scale(1.12)}}
 .pet-large{width:64px;height:64px;image-rendering:pixelated;image-rendering:crisp-edges;background:var(--panel);border-radius:12px}
 .pet-level{display:flex;justify-content:space-between;align-items:center;margin:16px 0 7px;font-size:13px}
-.pet-level strong{font-size:18px;color:var(--accent)}
+.pet-level strong{font-size:16px;color:var(--text)}
 .pet-level span{color:var(--muted);font-size:12px}
-.pet-exp-track{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin-bottom:14px}
-#pet-exp-fill{height:100%;width:0;background:var(--accent);border-radius:99px;transition:width .25s}
+.pet-exp-track{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin:8px 0 14px}
+#pet-affection-fill{height:100%;width:0;background:#e879a4;border-radius:99px;transition:width .25s}
 .pet-care-actions{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
 .pet-care-actions button{min-height:44px}
 .pixel-card{width:min(100%,420px);padding:18px}
@@ -199,8 +199,8 @@ header{margin:0 0 8px;min-height:44px;justify-content:flex-end}
  <div class="modal-card settings-card">
   <h3 id="pet-title">ペットのお世話</h3>
   <div class="pet-status-card"><canvas id="pet-preview" width="16" height="16" class="pet-large"></canvas><div><strong id="pet-status-name">おさんぽ中</strong><div class="pet-stat" id="pet-status-text">今日も元気に歩き回っているよ。</div></div></div>
-  <div class="pet-level"><strong id="pet-level">Lv.1</strong><span id="pet-xp">0 / 20 EXP</span></div>
-  <div class="pet-exp-track"><div id="pet-exp-fill"></div></div>
+  <div class="pet-level"><strong>好感度</strong><span id="pet-affection-value">0 / 100</span></div>
+  <div class="pet-exp-track"><div id="pet-affection-fill"></div></div>
   <input id="pet-name" maxlength="12" placeholder="ペットの名前">
   <div class="pet-care-actions">
    <button class="secondary" onclick="carePet('pat')">♡ なでる</button>
@@ -287,7 +287,7 @@ function loadPetState(){
   const s=JSON.parse(localStorage.getItem(PET_KEY)||'null');
   if(s&&Array.isArray(s.pixels)&&s.pixels.length===PET_CELLS)return {...s,affection:Math.max(0,Math.min(100,Number(s.affection)||0)),foodDay:s.foodDay||'',foodToday:Math.max(0,Number(s.foodToday)||0)};
  }catch(e){}
- return {name:'まめ',pixels:makeDefaultPet(),level:1,xp:0,pats:0,food:0,plays:0,totalCare:0,affection:0,foodDay:new Date().toLocaleDateString('sv-SE'),foodToday:0};
+ return {name:'まめ',pixels:makeDefaultPet(),pats:0,food:0,plays:0,totalCare:0,affection:0,foodDay:new Date().toLocaleDateString('sv-SE'),foodToday:0};
 }
 let petState=loadPetState(),pixelDraft=petState.pixels.slice(),selectedPixelColor=PET_COLORS[2],isPainting=false,petMood='おさんぽ中';
 function savePetState(){localStorage.setItem(PET_KEY,JSON.stringify(petState))}
@@ -310,33 +310,24 @@ function movePet(){
  pet.style.transform='scaleX('+(Math.random()>.5?1:-1)+')';
 }
 function petPetted(){carePet('pat');const pet=$('pet');pet.classList.remove('happy');void pet.offsetWidth;pet.classList.add('happy');setTimeout(()=>pet.classList.remove('happy'),1200)}
-function gainPetXp(amount){
- petState.xp+=amount;
- while(petState.xp>=petState.level*20){petState.xp-=petState.level*20;petState.level++;petMood='レベルアップ！'}
-}
-function carePet(kind){
+ function carePet(kind){
  const today=new Date().toLocaleDateString('sv-SE');
  if(petState.foodDay!==today){petState.foodDay=today;petState.foodToday=0}
- if(kind==='feed'&&petState.foodToday>=3){alert('今日のごはんは3回までだよ。また明日あげてね。');return}
+ if(kind==='feed'&&petState.foodToday>=3){alert('お腹はいっぱいみたい。また明日あげてね。');return}
  if(kind==='pat'){petState.pats++;petState.affection=Math.min(100,petState.affection+1)}
  if(kind==='feed'){petState.food++;petState.foodToday++;petState.affection=Math.min(100,petState.affection+2)}
  
- petState.totalCare++;gainPetXp(kind==='feed'?6:5);
+ petState.totalCare++;
  petMood=kind==='feed'?'おいしい！':'ごきげん！';
  savePetState();updatePetStatus();
 }
 function updatePetStatus(){
  $('pet-status-name').textContent=petState.name||'まめ';
  $('pet-status-text').textContent=petMood==='おさんぽ中'?'画面の中を気ままにおさんぽ中。':petMood;
- $('pet-level').textContent='Lv.'+petState.level;
- const need=petState.level*20;
- $('pet-xp').textContent=petState.xp+' / '+need+' EXP';
- $('pet-exp-fill').style.width=Math.min(100,petState.xp/need*100)+'%';
- const today=new Date().toLocaleDateString('sv-SE');
+  const today=new Date().toLocaleDateString('sv-SE');
  if(petState.foodDay!==today){petState.foodDay=today;petState.foodToday=0;savePetState()}
- $('pet-affection').innerHTML='好感度：'+petState.affection+' / 100<br>なでた '+petState.pats+'回　ごはん '+petState.food+'回　遊んだ '+petState.plays+'回<br>今日のごはん：'+petState.foodToday+' / 3回';
- let gauge=$('pet-affection-gauge');
- if(!gauge){gauge=document.createElement('div');gauge.id='pet-affection-gauge';gauge.className='pet-exp-track';$('pet-affection').before(gauge);gauge.innerHTML='<div id="pet-affection-fill" style="height:100%;width:0;background:#e879a4;border-radius:99px;transition:width .25s"></div>'}
+ $('pet-affection-value').textContent=petState.affection+' / 100';
+ $('pet-affection').textContent='なでたり、ごはんをあげたりすると好感度が上がるよ。';
  $('pet-affection-fill').style.width=petState.affection+'%';
  $('pet-name').value=petState.name||'';
 }
@@ -374,10 +365,15 @@ $('pixel-board').addEventListener('pointermove',e=>{if(isPainting)paintAtPointer
 $('pixel-board').addEventListener('pointerup',()=>isPainting=false);
 $('pixel-board').addEventListener('pointercancel',()=>isPainting=false);
 function clearPixelArt(){if(confirm('描いたドット絵をすべて消しますか？')){pixelDraft=Array(PET_CELLS).fill(null);drawPixelBoard()}}
-function savePixelArt(){petState.pixels=pixelDraft.slice();savePetState();refreshPetSprite();closePixelEditor();openPetStatus()}
+function savePixelArt(){
+ const changed=pixelDraft.some((color,i)=>color!==petState.pixels[i]);
+ if(changed&&!confirm('今のキャラとお別れして、新しいキャラに変更しますか？\n好感度やお世話の記録はリセットされます。'))return;
+ if(changed){petState.affection=0;petState.pats=0;petState.food=0;petState.plays=0;petState.totalCare=0;petState.foodToday=0;petMood='新しい子がやってきたよ！'}
+ petState.pixels=pixelDraft.slice();savePetState();refreshPetSprite();closePixelEditor();openPetStatus();
+}
 function sayFarewellToPet(){
- if(!confirm((petState.name||'この子')+'とお別れして、新しいペットを迎えますか？\n今のペットの好感度・レベル・ドット絵はリセットされます。'))return;
- petState={name:'まめ',pixels:makeDefaultPet(),level:1,xp:0,pats:0,food:0,plays:0,totalCare:0,affection:0,foodDay:new Date().toLocaleDateString('sv-SE'),foodToday:0};
+ if(!confirm((petState.name||'この子')+'とお別れして、新しいペットを迎えますか？\n今のペットの好感度・ドット絵はリセットされます。'))return;
+ petState={name:'まめ',pixels:makeDefaultPet(),pats:0,food:0,plays:0,totalCare:0,affection:0,foodDay:new Date().toLocaleDateString('sv-SE'),foodToday:0};
  petMood='新しい子がやってきたよ！';savePetState();refreshPetSprite();updatePetStatus();
 }
 refreshPetSprite();setTimeout(movePet,500);setInterval(movePet,4300);
