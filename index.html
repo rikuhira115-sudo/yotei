@@ -119,6 +119,12 @@ header{margin:0 0 8px;min-height:44px;justify-content:flex-end}
 .theme-option{border:1px solid var(--line);border-radius:13px;background:var(--panel);padding:10px 7px;color:var(--text);font-size:12px}
 .theme-option[aria-pressed=true]{outline:2px solid var(--accent);outline-offset:1px}
 .theme-dots{display:flex;justify-content:center;gap:5px;margin-bottom:7px}
+.pet-setting-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 0;border-bottom:1px solid var(--line)}
+.pet-setting-row strong{display:block;font-size:13px}
+.pet-setting-row small{display:block;color:var(--muted);font-size:11px;margin-top:4px;line-height:1.4}
+.pet-setting-row button{min-width:76px}
+.pet-roamer.pet-hidden{display:none!important}
+
 .theme-dot{width:17px;height:17px;border-radius:50%;border:1px solid #0001}
 @media(max-width:600px){.app{padding:calc(13px + env(safe-area-inset-top)) 13px calc(105px + env(safe-area-inset-bottom))}.home-stage{height:clamp(270px,42vh,390px);margin:4px 0 20px}.panel{padding:14px}.tabs{bottom:calc(9px + env(safe-area-inset-bottom))}.add-form{grid-template-columns:1fr}.add-form .primary{grid-column:auto}.link-actions .secondary{padding:0 9px;font-size:12px}}
 
@@ -231,6 +237,9 @@ header{margin:0 0 8px;min-height:44px;justify-content:flex-end}
  <div class="modal-card settings-card">
   <h3 id="settings-title">設定</h3>
   <p class="settings-intro">画面の色を好きなテーマに変更できます。</p>
+  <div class="theme-title">ペットの表示・動き</div>
+  <div class="pet-setting-row"><div><strong>画面上にペットを表示</strong><small>いつでも表示・非表示を切り替えられます。</small></div><button class="secondary" id="pet-visibility-toggle" onclick="togglePetVisibility()">表示中</button></div>
+  <div class="pet-setting-row"><div><strong>おさんぽ</strong><small>オフにしてもタップやドラッグはできます。</small></div><button class="secondary" id="pet-wander-toggle" onclick="togglePetWander()">オン</button></div>
   <div class="theme-title">着せ替え</div>
   <div class="theme-options">
    <button class="theme-option" data-theme="light" onclick="setTheme('light')" aria-pressed="true"><span class="theme-dots"><i class="theme-dot" style="background:#f4f5f8"></i><i class="theme-dot" style="background:#6575d8"></i><i class="theme-dot" style="background:#fff"></i></span>ライト</button>
@@ -299,7 +308,7 @@ function refreshPetSprite(){
  if($('pet-preview'))paintCanvas($('pet-preview'),petState.pixels,PET_SIZE);
 }
 function movePet(){
- const pet=$('pet');if(!pet||petDragging)return;
+ const pet=$('pet');if(!pet||petDragging||!petWanderEnabled||!petVisible)return;
  if(document.querySelector('.modal.open,.menu-sheet.open'))return;
  const margin=12,petSize=54;
  const maxX=Math.max(margin,window.innerWidth-petSize-margin);
@@ -406,7 +415,7 @@ function sayFarewellToPet(){
  petState={name:'まめ',pixels:makeDefaultPet(),pats:0,food:0,plays:0,totalCare:0,affection:0,foodDay:new Date().toLocaleDateString('sv-SE'),foodToday:0};
  petMood='新しい子がやってきたよ！';savePetState();refreshPetSprite();updatePetStatus();
 }
-refreshPetSprite();setTimeout(movePet,500);setInterval(movePet,4300);
+refreshPetSprite();updatePetDisplaySettings();setTimeout(movePet,500);setInterval(movePet,4300);
 window.addEventListener('resize',movePet);
 const themes={
  light:{bg:'#f4f5f8',panel:'#ffffff',text:'#202432',muted:'#858b9b',line:'#e9eaf0',accent:'#6575d8',soft:'#edf0ff'},
@@ -422,6 +431,25 @@ function setTheme(name){
  document.querySelectorAll('.theme-option').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.theme===name)));
  localStorage.setItem('app-theme',name);
  document.querySelector('meta[name="theme-color"]').content=t.bg;
+}
+let petVisible=localStorage.getItem('pet-display-enabled')!=='false';
+let petWanderEnabled=localStorage.getItem('pet-wander-enabled')!=='false';
+function updatePetDisplaySettings(){
+ const pet=$('pet');
+ pet.classList.toggle('pet-hidden',!petVisible);
+ $('pet-visibility-toggle').textContent=petVisible?'表示中':'非表示';
+ $('pet-visibility-toggle').setAttribute('aria-pressed',String(petVisible));
+ $('pet-wander-toggle').textContent=petWanderEnabled?'オン':'オフ';
+ $('pet-wander-toggle').setAttribute('aria-pressed',String(petWanderEnabled));
+}
+function togglePetVisibility(){
+ petVisible=!petVisible;localStorage.setItem('pet-display-enabled',String(petVisible));
+ updatePetDisplaySettings();
+}
+function togglePetWander(){
+ petWanderEnabled=!petWanderEnabled;localStorage.setItem('pet-wander-enabled',String(petWanderEnabled));
+ updatePetDisplaySettings();
+ if(petWanderEnabled)movePet();
 }
 function openSettings(){$('settings-modal').classList.add('open')}
 function closeSettings(){$('settings-modal').classList.remove('open')}
