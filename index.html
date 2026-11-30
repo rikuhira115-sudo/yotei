@@ -122,6 +122,28 @@ header{margin:0 0 8px;min-height:44px;justify-content:flex-end}
 .theme-dot{width:17px;height:17px;border-radius:50%;border:1px solid #0001}
 @media(max-width:600px){.app{padding:calc(13px + env(safe-area-inset-top)) 13px calc(105px + env(safe-area-inset-bottom))}.home-stage{height:clamp(270px,42vh,390px);margin:4px 0 20px}.panel{padding:14px}.tabs{bottom:calc(9px + env(safe-area-inset-bottom))}.add-form{grid-template-columns:1fr}.add-form .primary{grid-column:auto}.link-actions .secondary{padding:0 9px;font-size:12px}}
 
+
+/* Full-screen roaming pixel pet */
+.pet-roamer{position:fixed;z-index:15;left:18%;top:30%;width:58px;height:58px;padding:9px;border:0;border-radius:16px;background:transparent;display:grid;place-items:center;touch-action:manipulation;pointer-events:auto;transition:left 4.2s linear,top 4.2s ease-in-out;filter:drop-shadow(0 3px 3px #0002)}
+.pet-roamer canvas{width:40px;height:40px;image-rendering:pixelated;image-rendering:crisp-edges}
+.pet-roamer.happy{animation:petBounce .28s ease-in-out 4}
+@keyframes petBounce{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-12px) scale(1.12)}}
+.pet-large{width:76px;height:76px;image-rendering:pixelated;image-rendering:crisp-edges;background:var(--panel);border-radius:12px}
+.pet-level{display:flex;justify-content:space-between;align-items:center;margin:16px 0 7px;font-size:13px}
+.pet-level strong{font-size:18px;color:var(--accent)}
+.pet-level span{color:var(--muted);font-size:12px}
+.pet-exp-track{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin-bottom:14px}
+#pet-exp-fill{height:100%;width:0;background:var(--accent);border-radius:99px;transition:width .25s}
+.pet-care-actions{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.pet-care-actions button{min-height:44px}
+.pixel-card{width:min(100%,420px);padding:18px}
+.pixel-board-wrap{width:min(100%,320px);aspect-ratio:1;margin:0 auto 14px;border:1px solid var(--line);border-radius:8px;overflow:hidden;touch-action:none;background:conic-gradient(var(--line) 25%,var(--panel) 0 50%,var(--line) 0 75%,var(--panel) 0);background-size:20px 20px}
+#pixel-board{display:block;width:100%;height:100%;image-rendering:pixelated;touch-action:none}
+.pixel-tools{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.pixel-palette{display:flex;gap:7px;flex-wrap:wrap;max-width:260px}
+.pixel-color{width:28px;height:28px;border:2px solid var(--line);border-radius:8px;padding:0}
+.pixel-color.selected{outline:2px solid var(--accent);outline-offset:2px}
+@media(max-width:600px){.pet-roamer{width:54px;height:54px}.pet-roamer canvas{width:38px;height:38px}.pixel-card{padding:15px}.pixel-palette{max-width:230px}}
 </style>
 </head>
 <body>
@@ -130,10 +152,6 @@ header{margin:0 0 8px;min-height:44px;justify-content:flex-end}
 
  <button class="menu-trigger" type="button" aria-label="メニュー" onclick="openMenu()">☰</button>
 </header>
-<div class="home-stage" id="home-stage" aria-label="ペットが散歩する場所">
- <button class="pet walking" id="pet" type="button" aria-label="ペットをなでる" onclick="petPetted()">🐈</button>
- <div class="pet-caption" id="pet-caption">タップすると喜ぶよ</div>
-</div>
 <main>
 <section id="page-links" class="page active">
  <div class="section-head"><div><h2>リンク集</h2><p>よく使うサイトを登録して、ワンタップで開けます。</p></div><span class="count" id="link-count"></span></div>
@@ -157,12 +175,13 @@ header{margin:0 0 8px;min-height:44px;justify-content:flex-end}
 </section>
 </main>
 </div>
+<button class="pet-roamer" id="pet" type="button" aria-label="ペットをなでる" onclick="petPetted()"><canvas id="pet-sprite" width="32" height="32"></canvas></button>
 <div class="menu-sheet" id="menu-sheet" onclick="if(event.target===this)closeMenu()">
  <div class="menu-card">
   <div class="menu-top"><span>メニュー</span><button class="secondary" onclick="closeMenu()" aria-label="閉じる">✕</button></div>
   <button class="menu-item" onclick="closeMenu();openSettings()"><span class="menu-icon">◐</span>着せ替え・設定</button>
   <button class="menu-item" onclick="closeMenu();openBackup()"><span class="menu-icon">⇅</span>データのバックアップ</button>
-  <button class="menu-item" onclick="closeMenu();openPetStatus()"><span class="menu-icon">♡</span>ペットの様子</button>
+  <button class="menu-item" onclick="closeMenu();openPetStatus()"><span class="menu-icon">♡</span>ペットを育てる・ドット絵</button>
  </div>
 </div>
 <div id="backup-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="backup-title">
@@ -178,10 +197,31 @@ header{margin:0 0 8px;min-height:44px;justify-content:flex-end}
 </div>
 <div id="pet-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="pet-title">
  <div class="modal-card settings-card">
-  <h3 id="pet-title">ペットの様子</h3>
-  <div class="pet-status-card"><div class="pet-status-emoji" id="pet-status-emoji">🐈</div><div><strong id="pet-status-name">おさんぽ中</strong><div class="pet-stat" id="pet-status-text">今日も元気に歩き回っているよ。</div></div></div>
+  <h3 id="pet-title">ペットのお世話</h3>
+  <div class="pet-status-card"><canvas id="pet-preview" width="32" height="32" class="pet-large"></canvas><div><strong id="pet-status-name">おさんぽ中</strong><div class="pet-stat" id="pet-status-text">今日も元気に歩き回っているよ。</div></div></div>
+  <div class="pet-level"><strong id="pet-level">Lv.1</strong><span id="pet-xp">0 / 20 EXP</span></div>
+  <div class="pet-exp-track"><div id="pet-exp-fill"></div></div>
+  <input id="pet-name" maxlength="12" placeholder="ペットの名前">
+  <div class="pet-care-actions">
+   <button class="secondary" onclick="carePet('pat')">♡ なでる</button>
+   <button class="secondary" onclick="carePet('feed')">♧ ごはん</button>
+   <button class="secondary" onclick="carePet('play')">✦ 遊ぶ</button>
+  </div>
   <p class="backup-note" id="pet-affection">なでた回数：0回</p>
-  <div class="modal-actions"><button class="primary" onclick="closePetStatus()">閉じる</button></div>
+  <button class="primary" style="width:100%" onclick="openPixelEditor()">32×32 ドット絵を描く</button>
+  <div class="modal-actions"><button class="secondary" onclick="closePetStatus()">閉じる</button></div>
+ </div>
+</div>
+<div id="pixel-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="pixel-title">
+ <div class="modal-card pixel-card">
+  <h3 id="pixel-title">ペットのドット絵</h3>
+  <p class="backup-note">32×32マスでペットを描こう。色を選んでマスをタップ、押したまま動かすと続けて描けるよ。</p>
+  <div class="pixel-board-wrap"><canvas id="pixel-board" width="320" height="320"></canvas></div>
+  <div class="pixel-tools">
+   <div class="pixel-palette" id="pixel-palette"></div>
+   <button class="secondary" onclick="clearPixelArt()">全消し</button>
+  </div>
+  <div class="modal-actions"><button class="secondary" onclick="closePixelEditor()">キャンセル</button><button class="primary" onclick="savePixelArt()">ペットにする</button></div>
  </div>
 </div>
 <nav class="tabs" aria-label="メインメニュー">
@@ -224,34 +264,110 @@ header{margin:0 0 8px;min-height:44px;justify-content:flex-end}
 const $=id=>document.getElementById(id);
 function openMenu(){$('menu-sheet').classList.add('open')}
 function closeMenu(){$('menu-sheet').classList.remove('open')}
-let petPats=Number(localStorage.getItem('pet-pats')||0);
-let petMood='おさんぽ中';
+const PET_COLORS=['#000000','#ffffff','#ef6a72','#f5a65b','#f3d66b','#75bd83','#62a9d8','#8c7bd1','#d88fc1','#9b674d','#5a6075','#d5d9e2',null];
+const PET_KEY='mytools-pet-v2';
+function makeDefaultPet(){
+ const p=Array(1024).fill(null);
+ const put=(x,y,color)=>{if(x>=0&&x<32&&y>=0&&y<32)p[y*32+x]=color};
+ // Little round-eared creature, assembled as crisp 32px pixels.
+ for(let y=9;y<27;y++)for(let x=6;x<26;x++){
+  const dx=(x-16)/10,dy=(y-18)/9;if(dx*dx+dy*dy<1.02)put(x,y,'#8c7bd1');
+ }
+ for(let y=5;y<13;y++)for(let x=7;x<13;x++)if((x+y)%3!==0)put(x,y,'#8c7bd1');
+ for(let y=5;y<13;y++)for(let x=19;x<25;x++)if((x+y)%3!==0)put(x,y,'#8c7bd1');
+ for(let y=8;y<12;y++){put(9,y,'#ef9aa9');put(10,y,'#ef9aa9');put(21,y,'#ef9aa9');put(22,y,'#ef9aa9')}
+ for(let x of [12,20]){put(x,16,'#202432');put(x,17,'#202432')}
+ put(15,19,'#ef6a72');put(16,19,'#ef6a72');put(14,21,'#ffffff');put(17,21,'#ffffff');
+ for(let x=10;x<14;x++)put(x,24,'#6b5cae');for(let x=19;x<23;x++)put(x,24,'#6b5cae');
+ return p;
+}
+function loadPetState(){
+ try{
+  const s=JSON.parse(localStorage.getItem(PET_KEY)||'null');
+  if(s&&Array.isArray(s.pixels)&&s.pixels.length===1024)return {...s};
+ }catch(e){}
+ return {name:'まめ',pixels:makeDefaultPet(),level:1,xp:0,pats:0,food:0,plays:0,totalCare:0};
+}
+let petState=loadPetState(),pixelDraft=petState.pixels.slice(),selectedPixelColor=PET_COLORS[2],isPainting=false,petMood='おさんぽ中';
+function savePetState(){localStorage.setItem(PET_KEY,JSON.stringify(petState))}
+function paintCanvas(canvas,pixels,size){
+ const ctx=canvas.getContext('2d');ctx.clearRect(0,0,32,32);
+ for(let i=0;i<1024;i++){const color=pixels[i];if(color){ctx.fillStyle=color;ctx.fillRect(i%32,Math.floor(i/32),1,1)}}
+}
+function refreshPetSprite(){
+ paintCanvas($('pet-sprite'),petState.pixels,32);
+ if($('pet-preview'))paintCanvas($('pet-preview'),petState.pixels,32);
+}
 function movePet(){
- const stage=$('home-stage'),pet=$('pet');if(!stage||!pet)return;
- const maxX=Math.max(45,stage.clientWidth-35),maxY=Math.max(120,stage.clientHeight-80);
- pet.style.left=(30+Math.random()*(maxX-30))+'px';
- pet.style.top=(55+Math.random()*(maxY-55))+'px';
- pet.style.transform='translate(-50%,-50%) scaleX('+(Math.random()>.5?1:-1)+')';
+ const pet=$('pet');if(!pet)return;
+ if(document.querySelector('.modal.open,.menu-sheet.open'))return;
+ const margin=12,petSize=58;
+ const maxX=Math.max(margin,window.innerWidth-petSize-margin);
+ const minY=72,maxY=Math.max(minY,window.innerHeight-petSize-105);
+ pet.style.left=(margin+Math.random()*(maxX-margin))+'px';
+ pet.style.top=(minY+Math.random()*(maxY-minY))+'px';
+ pet.style.transform='scaleX('+(Math.random()>.5?1:-1)+')';
 }
-function petPetted(){
- const pet=$('pet'),stage=$('home-stage');
- petPats++;localStorage.setItem('pet-pats',String(petPats));petMood='ごきげん';
- pet.classList.remove('walking');pet.classList.add('happy');
- $('pet-caption').textContent='♪ うれしそう！';
- const heart=document.createElement('span');heart.className='pet-heart';heart.textContent='♥';
- const rect=pet.getBoundingClientRect(),base=stage.getBoundingClientRect();
- heart.style.left=(rect.left-base.left+18)+'px';heart.style.top=(rect.top-base.top-4)+'px';stage.appendChild(heart);
- setTimeout(()=>{heart.remove();pet.classList.remove('happy');pet.classList.add('walking');$('pet-caption').textContent='タップすると喜ぶよ';petMood='おさんぽ中'},1100);
+function petPetted(){carePet('pat');const pet=$('pet');pet.classList.remove('happy');void pet.offsetWidth;pet.classList.add('happy');setTimeout(()=>pet.classList.remove('happy'),1200)}
+function gainPetXp(amount){
+ petState.xp+=amount;
+ while(petState.xp>=petState.level*20){petState.xp-=petState.level*20;petState.level++;petMood='レベルアップ！'}
 }
-function openPetStatus(){
- $('pet-status-name').textContent=petMood==='ごきげん'?'ごきげん！':'おさんぽ中';
- $('pet-status-text').textContent=petMood==='ごきげん'?'なでてもらえてうれしそう。':'今日も自分のペースで歩き回っているよ。';
- $('pet-affection').textContent='なでた回数：'+petPats+'回';
- $('pet-modal').classList.add('open');
+function carePet(kind){
+ if(kind==='pat')petState.pats++;
+ if(kind==='feed')petState.food++;
+ if(kind==='play')petState.plays++;
+ petState.totalCare++;gainPetXp(kind==='play'?8:kind==='feed'?6:5);
+ petMood=kind==='feed'?'おなかいっぱい！':kind==='play'?'楽しかった！':'ごきげん！';
+ savePetState();updatePetStatus();
 }
+function updatePetStatus(){
+ $('pet-status-name').textContent=petState.name||'まめ';
+ $('pet-status-text').textContent=petMood==='おさんぽ中'?'画面の中を気ままにおさんぽ中。':petMood;
+ $('pet-level').textContent='Lv.'+petState.level;
+ const need=petState.level*20;
+ $('pet-xp').textContent=petState.xp+' / '+need+' EXP';
+ $('pet-exp-fill').style.width=Math.min(100,petState.xp/need*100)+'%';
+ $('pet-affection').textContent='なでた '+petState.pats+'回　ごはん '+petState.food+'回　遊んだ '+petState.plays+'回';
+ $('pet-name').value=petState.name||'';
+}
+function openPetStatus(){updatePetStatus();refreshPetSprite();$('pet-modal').classList.add('open')}
 function closePetStatus(){$('pet-modal').classList.remove('open')}
 $('pet-modal').addEventListener('click',e=>{if(e.target===$('pet-modal'))closePetStatus()});
-setTimeout(movePet,500);setInterval(movePet,4200);
+$('pet-name').addEventListener('change',()=>{petState.name=$('pet-name').value.trim().slice(0,12)||'まめ';savePetState();updatePetStatus()});
+function openPixelEditor(){
+ closePetStatus();pixelDraft=petState.pixels.slice();drawPixelBoard();buildPixelPalette();$('pixel-modal').classList.add('open');
+}
+function closePixelEditor(){$('pixel-modal').classList.remove('open')}
+$('pixel-modal').addEventListener('click',e=>{if(e.target===$('pixel-modal'))closePixelEditor()});
+function drawPixelBoard(){
+ const canvas=$('pixel-board'),ctx=canvas.getContext('2d');ctx.clearRect(0,0,320,320);
+ for(let i=0;i<1024;i++){const color=pixelDraft[i];if(color){ctx.fillStyle=color;ctx.fillRect((i%32)*10,Math.floor(i/32)*10,10,10)}}
+ ctx.strokeStyle='rgba(120,125,145,.25)';ctx.lineWidth=.5;
+ for(let i=0;i<=32;i++){ctx.beginPath();ctx.moveTo(i*10,0);ctx.lineTo(i*10,320);ctx.stroke();ctx.beginPath();ctx.moveTo(0,i*10);ctx.lineTo(320,i*10);ctx.stroke()}
+}
+function buildPixelPalette(){
+ const wrap=$('pixel-palette');wrap.replaceChildren();
+ PET_COLORS.forEach(color=>{
+  const b=document.createElement('button');b.type='button';b.className='pixel-color'+(color===selectedPixelColor?' selected':'');
+  b.style.background=color||'linear-gradient(135deg,transparent 43%,#e66 45%,#e66 55%,transparent 57%)';
+  b.setAttribute('aria-label',color||'消しゴム');b.onclick=()=>{selectedPixelColor=color;buildPixelPalette()};wrap.appendChild(b);
+ });
+}
+function paintAtPointer(e){
+ const canvas=$('pixel-board'),rect=canvas.getBoundingClientRect();
+ const x=Math.floor((e.clientX-rect.left)/rect.width*32),y=Math.floor((e.clientY-rect.top)/rect.height*32);
+ if(x<0||x>=32||y<0||y>=32)return;
+ pixelDraft[y*32+x]=selectedPixelColor;drawPixelBoard();
+}
+$('pixel-board').addEventListener('pointerdown',e=>{isPainting=true;$('pixel-board').setPointerCapture(e.pointerId);paintAtPointer(e)});
+$('pixel-board').addEventListener('pointermove',e=>{if(isPainting)paintAtPointer(e)});
+$('pixel-board').addEventListener('pointerup',()=>isPainting=false);
+$('pixel-board').addEventListener('pointercancel',()=>isPainting=false);
+function clearPixelArt(){if(confirm('描いたドット絵をすべて消しますか？')){pixelDraft=Array(1024).fill(null);drawPixelBoard()}}
+function savePixelArt(){petState.pixels=pixelDraft.slice();savePetState();refreshPetSprite();closePixelEditor();openPetStatus()}
+refreshPetSprite();setTimeout(movePet,500);setInterval(movePet,4300);
+window.addEventListener('resize',movePet);
 const themes={
  light:{bg:'#f4f5f8',panel:'#ffffff',text:'#202432',muted:'#858b9b',line:'#e9eaf0',accent:'#6575d8',soft:'#edf0ff'},
  dark:{bg:'#171923',panel:'#242735',text:'#f1f2f8',muted:'#a3a8ba',line:'#383c4d',accent:'#9b9cff',soft:'#34354f'},
@@ -357,7 +473,7 @@ function getAllImages(){
 }
 async function exportBackup(){
  try{
-  const data={format:'mytools-backup',version:1,createdAt:new Date().toISOString(),links:readLinks(),images:await getAllImages(),theme:localStorage.getItem('app-theme')||'light'};
+  const data={format:'mytools-backup',version:1,createdAt:new Date().toISOString(),links:readLinks(),images:await getAllImages(),theme:localStorage.getItem('app-theme')||'light',pet:petState};
   const blob=new Blob([JSON.stringify(data)],{type:'application/json'});
   const url=URL.createObjectURL(blob),a=document.createElement('a');
   a.href=url;a.download='mytools-backup-'+new Date().toISOString().slice(0,10)+'.json';
@@ -376,6 +492,7 @@ $('backup-input').addEventListener('change',async function(){
   tx.oncomplete=()=>{
    localStorage.setItem('links',JSON.stringify(data.links.filter(x=>x&&typeof x.name==='string'&&typeof x.url==='string')));
    if(data.theme&&themes[data.theme])setTheme(data.theme);
+   if(data.pet&&Array.isArray(data.pet.pixels)&&data.pet.pixels.length===1024){petState={...data.pet};savePetState();refreshPetSprite();updatePetStatus()}
    loadLinks();loadImages();closeBackup();alert('バックアップを復元しました');
   };
   tx.onerror=()=>alert('画像データの復元に失敗しました');
