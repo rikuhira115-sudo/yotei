@@ -205,7 +205,6 @@ header{margin:0 0 8px;min-height:44px;justify-content:flex-end}
   <div class="pet-care-actions">
    <button class="secondary" onclick="carePet('pat')">♡ なでる</button>
    <button class="secondary" onclick="carePet('feed')">♧ ごはん</button>
-   <button class="secondary" onclick="carePet('play')">✦ 遊ぶ</button>
   </div>
   <p class="backup-note" id="pet-affection">なでた回数：0回</p>
   <button class="primary" style="width:100%" onclick="openPixelEditor()">16×16 ドット絵を描く</button>
@@ -319,11 +318,11 @@ function carePet(kind){
  const today=new Date().toLocaleDateString('sv-SE');
  if(petState.foodDay!==today){petState.foodDay=today;petState.foodToday=0}
  if(kind==='feed'&&petState.foodToday>=3){alert('今日のごはんは3回までだよ。また明日あげてね。');return}
- if(kind==='pat'){petState.pats++;petState.affection=Math.min(100,petState.affection+5)}
- if(kind==='feed'){petState.food++;petState.foodToday++;petState.affection=Math.min(100,petState.affection+8)}
- if(kind==='play'){petState.plays++;petState.affection=Math.min(100,petState.affection+7)}
- petState.totalCare++;gainPetXp(kind==='play'?8:kind==='feed'?6:5);
- petMood=kind==='feed'?'おいしい！':kind==='play'?'楽しかった！':'ごきげん！';
+ if(kind==='pat'){petState.pats++;petState.affection=Math.min(100,petState.affection+1)}
+ if(kind==='feed'){petState.food++;petState.foodToday++;petState.affection=Math.min(100,petState.affection+2)}
+ 
+ petState.totalCare++;gainPetXp(kind==='feed'?6:5);
+ petMood=kind==='feed'?'おいしい！':'ごきげん！';
  savePetState();updatePetStatus();
 }
 function updatePetStatus(){
