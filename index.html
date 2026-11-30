@@ -347,7 +347,7 @@ function petPetted(){
  if(kind==='feed'){petState.food++;petState.foodToday++;petState.affection=Math.min(100,petState.affection+2)}
  
  petState.totalCare++;
- petMood=kind==='feed'?'おいしい！':'ごきげん！';
+ petMood=kind==='feed'?(petState.foodToday>=3?'おなかいっぱい':'おいしい！'):'ごきげん！';
  savePetState();updatePetStatus();
 }
 function updatePetStatus(){
