@@ -151,21 +151,22 @@ function saveEditedLink(){
 function deleteLink(index){if(!confirm('このリンクを削除しますか？'))return;const list=readLinks();list.splice(index,1);localStorage.setItem('links',JSON.stringify(list));loadLinks()}
 loadLinks();
 
-// 左右フリックでリンク集・画像ストックを切り替える
+// 画面全体の左右フリックでリンク集・画像ストックを切り替える
 (function enableSwipeNavigation(){
- const main=document.querySelector('main');
- let startX=null,startY=null;
- main.addEventListener('touchstart',e=>{
+ let startX=null,startY=null,startTarget=null;
+ document.addEventListener('touchstart',e=>{
   if(e.touches.length!==1)return;
-  startX=e.touches[0].clientX;startY=e.touches[0].clientY;
+  startX=e.touches[0].clientX;startY=e.touches[0].clientY;startTarget=e.target;
  },{passive:true});
- main.addEventListener('touchend',e=>{
+ document.addEventListener('touchend',e=>{
   if(startX===null||startY===null)return;
   const dx=e.changedTouches[0].clientX-startX;
   const dy=e.changedTouches[0].clientY-startY;
-  startX=null;startY=null;
+  const target=startTarget;
+  startX=null;startY=null;startTarget=null;
   if(Math.abs(dx)<65||Math.abs(dx)<Math.abs(dy)*1.35)return;
   if(document.querySelector('.modal.open,.viewer.open'))return;
+  if(target&&target.closest&&target.closest('input,textarea,select,button,a,[contenteditable="true"]'))return;
   const current=document.querySelector('.page.active');
   if(!current)return;
   const next=dx<0?'images':'links';
