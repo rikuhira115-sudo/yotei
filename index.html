@@ -72,7 +72,15 @@ header{margin:0 0 22px;min-height:44px}
 .section-head{align-items:center;margin-bottom:17px}
 .section-head h2{font-size:22px;letter-spacing:-.03em}
 .section-head p{display:none}
-.panel{border-radius:21px;padding:17px;box-shadow:var(--shadow)}
+.panel{background:var(--panel);border-color:var(--line);border-radius:21px;padding:17px;box-shadow:var(--shadow)}
+.link-item,.img-box,.secondary,.add-form input,.modal-card input{background:var(--panel);color:var(--text);border-color:var(--line)}
+.empty{background:var(--bg);border-color:var(--line);color:var(--muted)}
+.tabs{background:color-mix(in srgb,var(--panel) 90%,transparent);border-color:var(--line)}
+.settings-trigger{background:var(--panel);color:var(--text);border-color:var(--line)}
+.primary{background:var(--accent)}
+.tab.active{background:var(--soft);color:var(--accent)}
+.link-main{color:var(--text)}
+.img-box img{background:var(--bg)}
 .add-form{padding-bottom:15px}
 .link-item,.img-box{border-radius:15px}
 .modal-card{background:var(--panel);color:var(--text);border:1px solid var(--line);box-shadow:0 18px 60px rgba(0,0,0,.18)}
@@ -136,7 +144,7 @@ header{margin:0 0 22px;min-height:44px}
    <button class="theme-option" data-theme="dark" onclick="setTheme('dark')" aria-pressed="false"><span class="theme-dots"><i class="theme-dot" style="background:#171923"></i><i class="theme-dot" style="background:#9b9cff"></i><i class="theme-dot" style="background:#242735"></i></span>ダーク</button>
    <button class="theme-option" data-theme="mint" onclick="setTheme('mint')" aria-pressed="false"><span class="theme-dots"><i class="theme-dot" style="background:#eef7f3"></i><i class="theme-dot" style="background:#3e9b7d"></i><i class="theme-dot" style="background:#fff"></i></span>ミント</button>
    <button class="theme-option" data-theme="pink" onclick="setTheme('pink')" aria-pressed="false"><span class="theme-dots"><i class="theme-dot" style="background:#fff1f5"></i><i class="theme-dot" style="background:#d66d91"></i><i class="theme-dot" style="background:#fff"></i></span>ピンク</button>
-   <button class="theme-option" data-theme="ocean" onclick="setTheme('ocean')" aria-pressed="false"><span class="theme-dots"><i class="theme-dot"><i class="theme-dot" style="background:#edf5fb"></i></i><i class="theme-dot" style="background:#4386b7"></i><i class="theme-dot" style="background:#fff"></i></span>ブルー</button>
+   <button class="theme-option" data-theme="ocean" onclick="setTheme('ocean')" aria-pressed="false"><span class="theme-dots"><i class="theme-dot" style="background:#edf5fb"></i><i class="theme-dot" style="background:#4386b7"></i><i class="theme-dot" style="background:#fff"></i></span>ブルー</button>
    <button class="theme-option" data-theme="lavender" onclick="setTheme('lavender')" aria-pressed="false"><span class="theme-dots"><i class="theme-dot" style="background:#f3effb"></i><i class="theme-dot" style="background:#8970bd"></i><i class="theme-dot" style="background:#fff"></i></span>ラベンダー</button>
   </div>
   <div class="modal-actions"><button class="primary" onclick="closeSettings()">閉じる</button></div>
