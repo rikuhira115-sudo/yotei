@@ -57,11 +57,33 @@ input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px #5267d8
 :root{--bg:#f4f5f8;--panel:#fff;--text:#202432;--muted:#858b9b;--line:#e9eaf0;--accent:#6575d8;--soft:#edf0ff;--danger:#c14d5a;--shadow:0 10px 32px rgba(32,43,80,.07)}
 body{min-height:100vh;min-height:100svh;background:var(--bg)}
 .app{min-height:100vh;min-height:100svh;max-width:760px;padding:calc(18px + env(safe-area-inset-top)) 18px calc(105px + env(safe-area-inset-bottom));display:flex;flex-direction:column}
-header{margin:0 0 22px;min-height:44px}
+header{margin:0 0 8px;min-height:44px;justify-content:flex-end}
 .brand{display:none}
 .header-date{display:block;font-size:12px;letter-spacing:.04em}
 .settings-trigger{width:44px;height:44px;border:1px solid var(--line);border-radius:15px;background:var(--panel);color:var(--text);font-size:20px;box-shadow:var(--shadow)}
-.home-clock{padding:clamp(30px,9vh,76px) 8px clamp(30px,8vh,68px);text-align:center}
+.home-clock{display:none}
+.menu-trigger{width:46px;height:46px;border:1px solid var(--line);border-radius:15px;background:var(--panel);color:var(--text);font-size:25px;line-height:1;box-shadow:var(--shadow);display:grid;place-items:center}
+.home-stage{height:clamp(260px,43vh,430px);min-height:260px;position:relative;overflow:hidden;border-radius:24px;background:linear-gradient(145deg,var(--soft),var(--panel));border:1px solid var(--line);margin:4px 0 24px}
+.home-stage:after{content:'';position:absolute;left:7%;right:7%;bottom:18%;height:1px;background:var(--line);opacity:.8}
+.pet{position:absolute;z-index:2;left:12%;top:52%;border:0;background:transparent;padding:10px;font-size:43px;line-height:1;filter:drop-shadow(0 5px 4px #0002);transform:translate(-50%,-50%);transition:left 3.5s linear,top 3.5s ease-in-out;touch-action:manipulation}
+.pet.walking{animation:petBob .48s ease-in-out infinite alternate}
+.pet.happy{animation:petHappy .55s ease-in-out 2}
+@keyframes petBob{from{margin-top:-2px}to{margin-top:3px}}
+@keyframes petHappy{0%,100%{transform:translate(-50%,-50%) scale(1)}45%{transform:translate(-50%,-65%) scale(1.18)}}
+.pet-heart{position:absolute;z-index:3;pointer-events:none;color:#e879a4;font-size:21px;animation:heartFloat .9s ease-out forwards}
+@keyframes heartFloat{to{transform:translateY(-38px);opacity:0}}
+.pet-caption{position:absolute;left:0;right:0;bottom:12px;text-align:center;color:var(--muted);font-size:11px;pointer-events:none}
+.menu-sheet{position:fixed;z-index:55;inset:0;background:rgba(20,25,42,.45);display:none;justify-content:flex-end}
+.menu-sheet.open{display:flex}
+.menu-card{width:min(86%,360px);height:100%;background:var(--panel);color:var(--text);padding:calc(22px + env(safe-area-inset-top)) 18px calc(22px + env(safe-area-inset-bottom));box-shadow:-15px 0 50px #0002;animation:menuIn .2s ease-out}
+@keyframes menuIn{from{transform:translateX(30px);opacity:.7}to{transform:translateX(0);opacity:1}}
+.menu-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;font-size:18px;font-weight:750}
+.menu-item{width:100%;display:flex;align-items:center;gap:13px;padding:16px 13px;margin:7px 0;border:1px solid var(--line);border-radius:15px;background:var(--bg);color:var(--text);text-align:left;font-weight:650;font-size:14px}
+.menu-icon{width:32px;height:32px;border-radius:10px;background:var(--soft);color:var(--accent);display:grid;place-items:center;font-size:18px}
+.pet-status-card{display:flex;align-items:center;gap:15px;padding:18px;border:1px solid var(--line);border-radius:18px;background:var(--bg);margin:10px 0 18px}
+.pet-status-emoji{font-size:52px}
+.pet-stat{font-size:13px;color:var(--muted);line-height:1.7}
+.backup-note{font-size:13px;color:var(--muted);line-height:1.65;margin:0 0 16px}
 .home-time{font-size:clamp(48px,13vw,76px);font-weight:300;letter-spacing:-.065em;line-height:1;font-variant-numeric:tabular-nums}
 .home-date{margin-top:13px;color:var(--muted);font-size:13px;letter-spacing:.04em}
 .tabs{position:fixed;z-index:20;left:50%;bottom:calc(12px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(440px,calc(100% - 28px));margin:0;padding:7px;gap:7px;border:1px solid var(--line);border-radius:21px;background:color-mix(in srgb,var(--panel) 90%,transparent);box-shadow:0 12px 36px rgba(25,32,60,.13);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
@@ -81,7 +103,12 @@ header{margin:0 0 22px;min-height:44px}
 .tab.active{background:var(--soft);color:var(--accent)}
 .link-main{color:var(--text)}
 .img-box img{background:var(--bg)}
-.add-form{padding-bottom:15px}
+.add-form{padding:0 0 15px;grid-template-columns:1fr 1fr;gap:10px}
+.add-form input{height:50px;border-radius:13px;padding:0 14px}
+.add-form .primary{grid-column:1/-1;width:100%;min-height:50px;border-radius:13px}
+.image-add-area{margin-bottom:15px}
+.image-add-button{width:100%;min-height:52px;border-radius:14px}
+.link-actions .secondary,.img-actions .secondary{min-height:40px;padding:0 12px;border-radius:11px}
 .link-item,.img-box{border-radius:15px}
 .modal-card{background:var(--panel);color:var(--text);border:1px solid var(--line);box-shadow:0 18px 60px rgba(0,0,0,.18)}
 .modal-card input{background:var(--bg);color:var(--text)}
@@ -93,7 +120,7 @@ header{margin:0 0 22px;min-height:44px}
 .theme-option[aria-pressed=true]{outline:2px solid var(--accent);outline-offset:1px}
 .theme-dots{display:flex;justify-content:center;gap:5px;margin-bottom:7px}
 .theme-dot{width:17px;height:17px;border-radius:50%;border:1px solid #0001}
-@media(max-width:600px){.app{padding:calc(13px + env(safe-area-inset-top)) 13px calc(105px + env(safe-area-inset-bottom))}.home-clock{padding:clamp(34px,10vh,78px) 8px clamp(35px,9vh,70px)}.panel{padding:14px}.tabs{bottom:calc(9px + env(safe-area-inset-bottom))}}
+@media(max-width:600px){.app{padding:calc(13px + env(safe-area-inset-top)) 13px calc(105px + env(safe-area-inset-bottom))}.home-stage{height:clamp(270px,42vh,390px);margin:4px 0 20px}.panel{padding:14px}.tabs{bottom:calc(9px + env(safe-area-inset-bottom))}.add-form{grid-template-columns:1fr}.add-form .primary{grid-column:auto}.link-actions .secondary{padding:0 9px;font-size:12px}}
 
 </style>
 </head>
@@ -101,11 +128,11 @@ header{margin:0 0 22px;min-height:44px}
 <div class="app">
 <header>
  <div class="header-date" id="today-label"></div>
- <button class="settings-trigger" type="button" aria-label="設定" onclick="openSettings()">⚙</button>
+ <button class="menu-trigger" type="button" aria-label="メニュー" onclick="openMenu()">☰</button>
 </header>
-<div class="home-clock" aria-label="現在の日時">
- <div class="home-time" id="home-time">--:--</div>
- <div class="home-date" id="home-date"></div>
+<div class="home-stage" id="home-stage" aria-label="ペットが散歩する場所">
+ <button class="pet walking" id="pet" type="button" aria-label="ペットをなでる" onclick="petPetted()">🐈</button>
+ <div class="pet-caption" id="pet-caption">タップすると喜ぶよ</div>
 </div>
 <main>
 <section id="page-links" class="page active">
@@ -116,19 +143,46 @@ header{margin:0 0 22px;min-height:44px}
    <input id="link-url" placeholder="https://example.com" aria-label="URL" inputmode="url" required>
    <button class="primary" type="submit">＋ 追加</button>
   </form>
-  <p class="hint">サイト名とURLを入力して追加。URLは https:// または http:// から入力してください。</p>
+  <p class="hint">URLは https:// または http:// から入力してください。</p>
   <div id="link-list" class="link-list">
  </div>
 </section>
 <section id="page-images" class="page">
  <div class="section-head"><div><h2>画像ストック</h2><p>画像を保存して、名前で検索できます。</p></div><span class="count" id="image-count"></span></div>
  <div class="panel">
-  <div style="display:flex;justify-content:flex-end;margin-bottom:14px"><button class="primary" type="button" onclick="document.getElementById('img-input').click()">＋ 画像を追加</button></div>
+  <div class="image-add-area"><button class="primary image-add-button" type="button" onclick="document.getElementById('img-input').click()">＋　画像を追加する</button></div>
   <input type="file" id="img-input" accept="image/*" hidden>
   <div id="img-grid" class="img-grid"></div>
  </div>
 </section>
 </main>
+</div>
+<div class="menu-sheet" id="menu-sheet" onclick="if(event.target===this)closeMenu()">
+ <div class="menu-card">
+  <div class="menu-top"><span>メニュー</span><button class="secondary" onclick="closeMenu()" aria-label="閉じる">✕</button></div>
+  <button class="menu-item" onclick="closeMenu();openSettings()"><span class="menu-icon">◐</span>着せ替え・設定</button>
+  <button class="menu-item" onclick="closeMenu();openBackup()"><span class="menu-icon">⇅</span>データのバックアップ</button>
+  <button class="menu-item" onclick="closeMenu();openPetStatus()"><span class="menu-icon">♡</span>ペットの様子</button>
+ </div>
+</div>
+<div id="backup-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="backup-title">
+ <div class="modal-card settings-card">
+  <h3 id="backup-title">データのバックアップ</h3>
+  <p class="backup-note">リンク集と画像ストックを1つのファイルにまとめて保存できます。機種変更やブラウザのデータ消去に備えて、定期的に書き出しておくのがおすすめです。</p>
+  <button class="primary" style="width:100%;margin-bottom:10px" onclick="exportBackup()">↓ バックアップを書き出す</button>
+  <button class="secondary" style="width:100%;min-height:46px" onclick="$('backup-input').click()">↑ バックアップから復元</button>
+  <input id="backup-input" type="file" accept="application/json,.json" hidden>
+  <p class="backup-note" style="margin-top:13px">復元すると、現在のリンクと画像はバックアップ内のデータに置き換わります。</p>
+  <div class="modal-actions"><button class="secondary" onclick="closeBackup()">閉じる</button></div>
+ </div>
+</div>
+<div id="pet-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="pet-title">
+ <div class="modal-card settings-card">
+  <h3 id="pet-title">ペットの様子</h3>
+  <div class="pet-status-card"><div class="pet-status-emoji" id="pet-status-emoji">🐈</div><div><strong id="pet-status-name">おさんぽ中</strong><div class="pet-stat" id="pet-status-text">今日も元気に歩き回っているよ。</div></div></div>
+  <p class="backup-note" id="pet-affection">なでた回数：0回</p>
+  <div class="modal-actions"><button class="primary" onclick="closePetStatus()">閉じる</button></div>
+ </div>
 </div>
 <nav class="tabs" aria-label="メインメニュー">
  <button class="tab active" data-page="links" onclick="switchPage('links',this)"><span class="tab-icon">↗</span>リンク集</button>
@@ -137,7 +191,7 @@ header{margin:0 0 22px;min-height:44px}
 <div id="settings-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="settings-title">
  <div class="modal-card settings-card">
   <h3 id="settings-title">設定</h3>
-  <p class="settings-intro">アプリの見た目をカスタマイズできます。</p>
+  <p class="settings-intro">画面の色を好きなテーマに変更できます。</p>
   <div class="theme-title">着せ替え</div>
   <div class="theme-options">
    <button class="theme-option" data-theme="light" onclick="setTheme('light')" aria-pressed="true"><span class="theme-dots"><i class="theme-dot" style="background:#f4f5f8"></i><i class="theme-dot" style="background:#6575d8"></i><i class="theme-dot" style="background:#fff"></i></span>ライト</button>
@@ -168,13 +222,36 @@ header{margin:0 0 22px;min-height:44px}
  }catch(error){console.warn('旧カレンダーメモの削除に失敗しました',error)}
 })();
 const $=id=>document.getElementById(id);
-function updateClock(){
- const now=new Date();
- $('today-label').textContent=new Intl.DateTimeFormat('ja-JP',{month:'long',day:'numeric',weekday:'short'}).format(now);
- $('home-time').textContent=new Intl.DateTimeFormat('ja-JP',{hour:'2-digit',minute:'2-digit',hour12:false}).format(now);
- $('home-date').textContent=new Intl.DateTimeFormat('ja-JP',{year:'numeric',month:'long',day:'numeric',weekday:'long'}).format(now);
+function openMenu(){$('menu-sheet').classList.add('open')}
+function closeMenu(){$('menu-sheet').classList.remove('open')}
+let petPats=Number(localStorage.getItem('pet-pats')||0);
+let petMood='おさんぽ中';
+function movePet(){
+ const stage=$('home-stage'),pet=$('pet');if(!stage||!pet)return;
+ const maxX=Math.max(45,stage.clientWidth-35),maxY=Math.max(120,stage.clientHeight-80);
+ pet.style.left=(30+Math.random()*(maxX-30))+'px';
+ pet.style.top=(55+Math.random()*(maxY-55))+'px';
+ pet.style.transform='translate(-50%,-50%) scaleX('+(Math.random()>.5?1:-1)+')';
 }
-updateClock();setInterval(updateClock,10000);
+function petPetted(){
+ const pet=$('pet'),stage=$('home-stage');
+ petPats++;localStorage.setItem('pet-pats',String(petPats));petMood='ごきげん';
+ pet.classList.remove('walking');pet.classList.add('happy');
+ $('pet-caption').textContent='♪ うれしそう！';
+ const heart=document.createElement('span');heart.className='pet-heart';heart.textContent='♥';
+ const rect=pet.getBoundingClientRect(),base=stage.getBoundingClientRect();
+ heart.style.left=(rect.left-base.left+18)+'px';heart.style.top=(rect.top-base.top-4)+'px';stage.appendChild(heart);
+ setTimeout(()=>{heart.remove();pet.classList.remove('happy');pet.classList.add('walking');$('pet-caption').textContent='タップすると喜ぶよ';petMood='おさんぽ中'},1100);
+}
+function openPetStatus(){
+ $('pet-status-name').textContent=petMood==='ごきげん'?'ごきげん！':'おさんぽ中';
+ $('pet-status-text').textContent=petMood==='ごきげん'?'なでてもらえてうれしそう。':'今日も自分のペースで歩き回っているよ。';
+ $('pet-affection').textContent='なでた回数：'+petPats+'回';
+ $('pet-modal').classList.add('open');
+}
+function closePetStatus(){$('pet-modal').classList.remove('open')}
+$('pet-modal').addEventListener('click',e=>{if(e.target===$('pet-modal'))closePetStatus()});
+setTimeout(movePet,500);setInterval(movePet,4200);
 const themes={
  light:{bg:'#f4f5f8',panel:'#ffffff',text:'#202432',muted:'#858b9b',line:'#e9eaf0',accent:'#6575d8',soft:'#edf0ff'},
  dark:{bg:'#171923',panel:'#242735',text:'#f1f2f8',muted:'#a3a8ba',line:'#383c4d',accent:'#9b9cff',soft:'#34354f'},
@@ -268,6 +345,43 @@ let db=null,tempImageData=null;
 const request=indexedDB.open('imageDB',1);
 request.onupgradeneeded=e=>{const database=e.target.result;if(!database.objectStoreNames.contains('images')){const store=database.createObjectStore('images',{keyPath:'id'});store.createIndex('name','name',{unique:false})}};
 request.onsuccess=e=>{db=e.target.result;loadImages()};
+function openBackup(){$('backup-modal').classList.add('open')}
+function closeBackup(){$('backup-modal').classList.remove('open')}
+$('backup-modal').addEventListener('click',e=>{if(e.target===$('backup-modal'))closeBackup()});
+function getAllImages(){
+ return new Promise((resolve,reject)=>{
+  if(!db){reject(new Error('画像データベースを開けません'));return}
+  const tx=db.transaction('images','readonly'),req=tx.objectStore('images').getAll();
+  req.onsuccess=()=>resolve(req.result||[]);req.onerror=()=>reject(req.error||new Error('画像の読み込みに失敗しました'));
+ });
+}
+async function exportBackup(){
+ try{
+  const data={format:'mytools-backup',version:1,createdAt:new Date().toISOString(),links:readLinks(),images:await getAllImages(),theme:localStorage.getItem('app-theme')||'light'};
+  const blob=new Blob([JSON.stringify(data)],{type:'application/json'});
+  const url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url;a.download='mytools-backup-'+new Date().toISOString().slice(0,10)+'.json';
+  document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
+ }catch(error){alert('バックアップを書き出せませんでした。'+error.message)}
+}
+$('backup-input').addEventListener('change',async function(){
+ const file=this.files&&this.files[0];if(!file)return;
+ try{
+  const data=JSON.parse(await file.text());
+  if(data.format!=='mytools-backup'||!Array.isArray(data.links)||!Array.isArray(data.images))throw new Error('このバックアップファイルは読み込めません');
+  if(!confirm('現在のリンク '+readLinks().length+'件 と画像データを置き換えて復元します。よろしいですか？'))return;
+  if(!db)throw new Error('画像データベースの準備ができていません');
+  const tx=db.transaction('images','readwrite'),store=tx.objectStore('images');
+  store.clear();data.images.forEach(item=>{if(item&&typeof item.id==='number'&&typeof item.src==='string')store.put(item)});
+  tx.oncomplete=()=>{
+   localStorage.setItem('links',JSON.stringify(data.links.filter(x=>x&&typeof x.name==='string'&&typeof x.url==='string')));
+   if(data.theme&&themes[data.theme])setTheme(data.theme);
+   loadLinks();loadImages();closeBackup();alert('バックアップを復元しました');
+  };
+  tx.onerror=()=>alert('画像データの復元に失敗しました');
+ }catch(error){alert('復元できませんでした。'+error.message)}
+ finally{this.value=''}
+});
 request.onerror=()=>{$('img-grid').textContent='画像データを開けませんでした。ブラウザの設定をご確認ください。'};
 $('img-input').addEventListener('change',function(){
  const file=this.files&&this.files[0];if(!file)return;
@@ -309,7 +423,7 @@ function editImageName(id){
  tx.oncomplete=loadImages;
 }
 function deleteImage(id){if(!confirm('この画像を削除しますか？'))return;const tx=db.transaction('images','readwrite');tx.objectStore('images').delete(id);tx.oncomplete=loadImages}
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeImgModal();closeEditLink();closeImageViewer();closeSettings()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeImgModal();closeEditLink();closeImageViewer();closeSettings();closeBackup();closePetStatus();closeMenu()}});
 </script>
 </body>
 </html>
