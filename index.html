@@ -415,7 +415,7 @@ function sayFarewellToPet(){
  petState={name:'まめ',pixels:makeDefaultPet(),pats:0,food:0,plays:0,totalCare:0,affection:0,foodDay:new Date().toLocaleDateString('sv-SE'),foodToday:0};
  petMood='新しい子がやってきたよ！';savePetState();refreshPetSprite();updatePetStatus();
 }
-refreshPetSprite();updatePetDisplaySettings();setTimeout(movePet,500);setInterval(movePet,4300);
+refreshPetSprite();setTimeout(movePet,500);setInterval(movePet,4300);
 window.addEventListener('resize',movePet);
 const themes={
  light:{bg:'#f4f5f8',panel:'#ffffff',text:'#202432',muted:'#858b9b',line:'#e9eaf0',accent:'#6575d8',soft:'#edf0ff'},
@@ -455,6 +455,7 @@ function openSettings(){$('settings-modal').classList.add('open')}
 function closeSettings(){$('settings-modal').classList.remove('open')}
 $('settings-modal').addEventListener('click',e=>{if(e.target===$('settings-modal'))closeSettings()});
 setTheme(localStorage.getItem('app-theme')||'light');
+updatePetDisplaySettings();
 function switchPage(page,tab){
  document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id==='page-'+page));
  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.page===page));
