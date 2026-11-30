@@ -125,6 +125,7 @@ header{margin:0 0 8px;min-height:44px;justify-content:flex-end}
 
 /* Full-screen roaming pixel pet */
 .pet-roamer{position:fixed;z-index:15;left:18%;top:30%;width:58px;height:58px;padding:9px;border:0;border-radius:16px;background:transparent;display:grid;place-items:center;touch-action:manipulation;pointer-events:auto;transition:left 4.2s linear,top 4.2s ease-in-out;filter:drop-shadow(0 3px 3px #0002)}
+.pet-roamer.dragging{transition:none!important;}
 .pet-roamer canvas{width:32px;height:32px;image-rendering:pixelated;image-rendering:crisp-edges}
 .pet-roamer.happy{animation:petBounce .28s ease-in-out 4}
 @keyframes petBounce{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-12px) scale(1.12)}}
@@ -312,7 +313,7 @@ const roamingPet=$('pet');
 roamingPet.style.touchAction='none';
 roamingPet.addEventListener('pointerdown',e=>{
  if(e.button!==undefined&&e.button!==0)return;
- petDragging=true;petDidDrag=false;
+ petDragging=true;petDidDrag=false;roamingPet.classList.add('dragging');
  const rect=roamingPet.getBoundingClientRect();
  petPointerStart={x:e.clientX,y:e.clientY,offsetX:e.clientX-rect.left,offsetY:e.clientY-rect.top};
  roamingPet.setPointerCapture(e.pointerId);
@@ -328,12 +329,12 @@ roamingPet.addEventListener('pointermove',e=>{
 });
 function finishPetPointer(){
  if(!petDragging)return;
- petDragging=false;
+ petDragging=false;roamingPet.classList.remove('dragging');
  if(!petDidDrag)petPetted();
  petPointerStart=null;
 }
 roamingPet.addEventListener('pointerup',finishPetPointer);
-roamingPet.addEventListener('pointercancel',()=>{petDragging=false;petPointerStart=null});
+roamingPet.addEventListener('pointercancel',()=>{petDragging=false;roamingPet.classList.remove('dragging');petPointerStart=null});
 function petPetted(){
  carePet('pat');
  const pet=$('pet');pet.classList.remove('happy');void pet.offsetWidth;pet.classList.add('happy');
