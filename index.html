@@ -155,15 +155,19 @@ header{margin:0 0 8px;min-height:44px;justify-content:flex-end}
 /* Full-screen random picker */
 .random-fullscreen-modal{padding:0;align-items:stretch;justify-content:stretch;background:var(--bg)}
 .random-fullscreen-card{width:100%;height:100%;max-height:100%;max-width:none;border:0;border-radius:0;padding:calc(22px + env(safe-area-inset-top)) max(18px,calc((100vw - 620px)/2)) calc(22px + env(safe-area-inset-bottom));display:flex;flex-direction:column;overflow:auto}
-.random-fullscreen-card .tool-head{align-items:center;margin-bottom:clamp(28px,8vh,72px)}
+.random-fullscreen-card .tool-head{align-items:center;margin-bottom:18px;flex-shrink:0}
 .random-fullscreen-card .tool-head h3{font-size:25px}
-.random-fullscreen-card .random-stage{min-height:clamp(220px,38vh,360px);flex-shrink:0}
+.random-fullscreen-card .random-stage{min-height:clamp(155px,25svh,245px);flex-shrink:0}
 .random-fullscreen-card .random-result{font-size:clamp(32px,8vw,54px)}
-.random-fullscreen-card .random-draw{min-height:62px;margin-top:18px;font-size:18px}
-.random-fullscreen-card .tool-list{max-height:min(28vh,260px)}
-.random-fullscreen-card .modal-actions{margin-top:auto;padding-top:18px}
-.random-fullscreen-card .tool-section-head{margin-top:24px}
-@media(max-width:600px){.random-fullscreen-card{padding:calc(20px + env(safe-area-inset-top)) 17px calc(18px + env(safe-area-inset-bottom))}.random-fullscreen-card .tool-head{margin-bottom:clamp(25px,7vh,55px)}}
+.random-fullscreen-card .random-draw{min-height:58px;margin-top:12px;font-size:18px;flex-shrink:0}
+.random-fullscreen-card .tool-section-head{margin:18px 0 9px;flex-shrink:0}
+.random-fullscreen-card .tool-add-form{flex-shrink:0;margin-bottom:10px}
+.random-fullscreen-card .tool-list{flex:1 1 auto;min-height:105px;max-height:none;overflow-y:auto;overscroll-behavior:contain;padding:2px 4px 4px 0}
+.random-fullscreen-card .tool-list-row{min-height:48px;padding:8px 10px}
+.random-fullscreen-card .tool-list-row span{font-size:14px}
+.random-fullscreen-card .tool-list-row .random-item-delete{min-width:58px;min-height:36px;border-color:color-mix(in srgb,var(--danger) 28%,var(--line));background:color-mix(in srgb,var(--danger) 7%,var(--panel));color:var(--danger);font-weight:700}
+.random-fullscreen-card .modal-actions{margin-top:auto;padding-top:14px;flex-shrink:0}
+@media(max-width:600px){.random-fullscreen-card{padding:calc(18px + env(safe-area-inset-top)) 16px calc(14px + env(safe-area-inset-bottom))}.random-fullscreen-card .tool-head{margin-bottom:14px}.random-fullscreen-card .tool-section-head{margin-top:14px}}
 /* Utility tools inside the hamburger menu */
 .tool-modal{width:min(100%,460px);max-height:min(90vh,820px);padding:20px;overflow:auto}
 .tool-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:15px}
@@ -252,7 +256,7 @@ header{margin:0 0 8px;min-height:44px;justify-content:flex-end}
   </div>
   <button class="primary random-draw" id="random-draw-button" onclick="drawRandomItem()">✧　抽選する</button>
   <div class="tool-section-head"><span>抽選候補 <span id="random-count">0件</span></span><button class="secondary danger" id="random-clear-button" type="button" onclick="clearRandomItems()">一括削除</button></div>
-  <form id="random-add-form" class="tool-add-form"><input id="random-input" maxlength="80" placeholder="候補を入力（例：ラーメン）" required><button class="primary" type="submit">＋追加</button></form>
+  <form id="random-add-form" class="tool-add-form"><input id="random-input" type="text" maxlength="80" enterkeyhint="done" autocomplete="off" placeholder="候補を入力して確定…" aria-label="抽選候補を入力" required><button class="primary" type="submit">確定</button></form>
   <div id="random-list" class="tool-list"></div>
   <div class="modal-actions"><button class="secondary" onclick="closeRandomTool()">閉じる</button></div>
  </div>
@@ -535,9 +539,9 @@ function renderRandomItems(){
  $('random-count').textContent=randomItems.length+'件';
  if(!randomItems.length){const empty=document.createElement('div');empty.className='empty';empty.textContent='候補はまだありません。上から追加してね。';list.appendChild(empty)}
  randomItems.forEach((item,index)=>{
-  const row=document.createElement('div');row.className='tool-list-row';
+  const row=document.createElement('div');row.className='tool-list-row random-item-row';
   const label=document.createElement('span');label.textContent=item;
-  const del=document.createElement('button');del.type='button';del.className='secondary danger';del.textContent='削除';del.disabled=randomRolling;del.onclick=()=>removeRandomItem(index);
+  const del=document.createElement('button');del.type='button';del.className='secondary danger random-item-delete';del.textContent='削除';del.setAttribute('aria-label',item+'を削除');del.disabled=randomRolling;del.onclick=()=>removeRandomItem(index);
   row.append(label,del);list.appendChild(row);
  });
  $('random-draw-button').disabled=randomItems.length===0||randomRolling;
@@ -558,10 +562,17 @@ function removeRandomItem(index){
 }
 $('random-add-form').addEventListener('submit',e=>{
  e.preventDefault();const input=$('random-input'),value=input.value.trim();
- if(!value)return;
- if(randomItems.includes(value)){input.setCustomValidity('同じ候補がすでにあります');input.reportValidity();input.setCustomValidity('');return}
+ if(!value){input.focus();return}
+ if(randomItems.includes(value)){
+  $('random-status').textContent='同じ候補はすでに登録されているよ。';
+  input.select();return;
+ }
  randomItems.push(value);saveRandomItems();renderRandomItems();input.value='';input.focus();
- $('random-status').textContent='候補を追加したよ。準備OK！';
+ $('random-status').textContent='「'+value+'」を追加したよ！';
+});
+// 日本語入力の変換確定中は邪魔せず、Enterでフォーム送信
+$('random-input').addEventListener('keydown',e=>{
+ if(e.key==='Enter'&&!e.isComposing){e.preventDefault();$('random-add-form').requestSubmit()}
 });
 function openRandomTool(){
  randomItems=readRandomItems();renderRandomItems();$('random-modal').classList.add('open');
