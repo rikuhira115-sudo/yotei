@@ -18,13 +18,11 @@ h1{font-size:20px;margin:0}.subtitle{font-size:12px;color:var(--muted);margin:4p
 .tabs{display:flex;gap:8px;margin-bottom:20px}
 .tab{flex:1;border:1px solid var(--line);background:#fff;color:var(--muted);border-radius:13px;padding:13px 10px;font-size:14px;font-weight:700}
 .tab.active{background:var(--soft);border-color:#d9defc;color:var(--accent)}
-.page{display:none}.page.active{display:block}
+.page{display:none}.page.active{display:block;animation:pageIn .16s ease-out}@keyframes pageIn{from{opacity:.72;transform:translateX(5px)}to{opacity:1;transform:translateX(0)}}
 .section-head{display:flex;align-items:end;justify-content:space-between;gap:12px;margin:0 0 14px}
 .section-head h2{font-size:22px;margin:0}.section-head p{font-size:13px;color:var(--muted);margin:5px 0 0}
 .count{font-size:12px;color:var(--muted);white-space:nowrap}
 .panel{background:#fff;border:1px solid var(--line);border-radius:19px;padding:18px;box-shadow:var(--shadow)}
-.toolbar{display:flex;gap:9px;margin-bottom:14px}
-.search{height:47px;min-width:0;flex:1;padding:0 14px;border:1px solid var(--line);border-radius:12px;background:#fff;font-size:16px}
 input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px #5267d81a}
 .primary{min-height:46px;border:0;border-radius:12px;background:var(--accent);color:#fff;padding:0 17px;font-weight:700;white-space:nowrap}
 .secondary{min-height:38px;border:1px solid var(--line);border-radius:10px;background:#fff;padding:0 11px;color:var(--text);font-size:12px;font-weight:650}
@@ -36,7 +34,7 @@ input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px #5267d8
 .link-main small{display:block;color:var(--muted);font-size:11px;margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .open-mark{color:var(--accent);font-size:18px;margin-left:4px}
 .link-actions{display:flex;gap:6px;flex-shrink:0}
-.add-form{display:grid;grid-template-columns:1fr 1.5fr auto;gap:8px;margin-top:15px;padding-top:15px;border-top:1px solid var(--line)}
+.add-form{display:grid;grid-template-columns:1fr 1.5fr auto;gap:8px;margin:0 0 14px;padding:0 0 14px;border-bottom:1px solid var(--line)}
 .add-form input,.modal-card input{height:45px;min-width:0;width:100%;padding:0 12px;border:1px solid var(--line);border-radius:11px;font-size:16px}
 .hint{font-size:11px;color:var(--muted);margin:10px 2px 0;line-height:1.5}
 .empty{padding:32px 14px;text-align:center;color:var(--muted);font-size:13px;background:#fafbfe;border:1px dashed var(--line);border-radius:13px}
@@ -70,20 +68,19 @@ input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px #5267d8
 <section id="page-links" class="page active">
  <div class="section-head"><div><h2>リンク集</h2><p>よく使うサイトを登録して、ワンタップで開けます。</p></div><span class="count" id="link-count"></span></div>
  <div class="panel">
-  <div class="toolbar"><input id="link-search" class="search" placeholder="サイト名・URLで検索…" aria-label="リンク検索" autocomplete="off"></div>
-  <div id="link-list" class="link-list"></div>
   <form id="link-form" class="add-form">
    <input id="link-name" placeholder="サイト名" aria-label="サイト名" maxlength="80" required>
    <input id="link-url" placeholder="https://example.com" aria-label="URL" inputmode="url" required>
    <button class="primary" type="submit">＋ 追加</button>
   </form>
   <p class="hint">サイト名とURLを入力して追加。URLは https:// または http:// から入力してください。</p>
+  <div id="link-list" class="link-list">
  </div>
 </section>
 <section id="page-images" class="page">
  <div class="section-head"><div><h2>画像ストック</h2><p>画像を保存して、名前で検索できます。</p></div><span class="count" id="image-count"></span></div>
  <div class="panel">
-  <div class="toolbar"><input id="img-search" class="search" placeholder="画像名で検索…" aria-label="画像検索" autocomplete="off"><button class="primary" type="button" onclick="document.getElementById('img-input').click()">＋ 追加</button></div>
+  <div style="display:flex;justify-content:flex-end;margin-bottom:14px"><button class="primary" type="button" onclick="document.getElementById('img-input').click()">＋ 画像を追加</button></div>
   <input type="file" id="img-input" accept="image/*" hidden>
   <div id="img-grid" class="img-grid"></div>
  </div>
@@ -111,17 +108,16 @@ const $=id=>document.getElementById(id);
 $('today-label').textContent=new Intl.DateTimeFormat('ja-JP',{year:'numeric',month:'long',day:'numeric',weekday:'short'}).format(new Date());
 function switchPage(page,tab){
  document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id==='page-'+page));
- document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t===tab));
+ document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.page===page));
  if(page==='images'&&db)loadImages();
 }
 function readLinks(){try{const value=JSON.parse(localStorage.getItem('links')||'[]');return Array.isArray(value)?value:[]}catch(e){return []}}
 function normalizeUrl(value){try{const url=new URL(value.trim());return ['https:','http:'].includes(url.protocol)?url.href:null}catch(e){return null}}
 function loadLinks(){
- const keyword=$('link-search').value.trim().toLowerCase(),list=readLinks(),container=$('link-list');container.replaceChildren();
+ const list=readLinks(),container=$('link-list');container.replaceChildren();
  $('link-count').textContent=list.length+'件';
- const matches=list.map((item,index)=>({item,index})).filter(({item})=>((item.name||'')+' '+(item.url||'')).toLowerCase().includes(keyword));
- if(!matches.length){const empty=document.createElement('div');empty.className='empty';empty.textContent=list.length?'検索に一致するリンクがありません':'リンクはまだありません。下のフォームから追加できます。';container.appendChild(empty);return}
- matches.forEach(({item,index})=>{
+ if(!list.length){const empty=document.createElement('div');empty.className='empty';empty.textContent='リンクはまだありません。上のフォームから追加できます。';container.appendChild(empty);return}
+ list.map((item,index)=>({item,index})).forEach(({item,index})=>{
   const row=document.createElement('div');row.className='link-item';
   const a=document.createElement('a');a.className='link-main';a.href=item.url;a.target='_blank';a.rel='noopener noreferrer';
   const name=document.createElement('strong');name.textContent=item.name||'名前なし';
@@ -141,7 +137,6 @@ $('link-form').addEventListener('submit',e=>{
  const list=readLinks();list.push({name,url});localStorage.setItem('links',JSON.stringify(list));
  $('link-name').value='';$('link-url').value='';loadLinks();$('link-name').focus();
 });
-$('link-search').addEventListener('input',loadLinks);
 let editingLinkIndex=null;
 function openEditLink(index){const item=readLinks()[index];if(!item)return;editingLinkIndex=index;$('edit-link-name').value=item.name;$('edit-link-url').value=item.url;$('edit-link-modal').classList.add('open');$('edit-link-name').focus()}
 function closeEditLink(){$('edit-link-modal').classList.remove('open');editingLinkIndex=null}
@@ -155,6 +150,30 @@ function saveEditedLink(){
 }
 function deleteLink(index){if(!confirm('このリンクを削除しますか？'))return;const list=readLinks();list.splice(index,1);localStorage.setItem('links',JSON.stringify(list));loadLinks()}
 loadLinks();
+
+// 左右フリックでリンク集・画像ストックを切り替える
+(function enableSwipeNavigation(){
+ const main=document.querySelector('main');
+ let startX=null,startY=null;
+ main.addEventListener('touchstart',e=>{
+  if(e.touches.length!==1)return;
+  startX=e.touches[0].clientX;startY=e.touches[0].clientY;
+ },{passive:true});
+ main.addEventListener('touchend',e=>{
+  if(startX===null||startY===null)return;
+  const dx=e.changedTouches[0].clientX-startX;
+  const dy=e.changedTouches[0].clientY-startY;
+  startX=null;startY=null;
+  if(Math.abs(dx)<65||Math.abs(dx)<Math.abs(dy)*1.35)return;
+  if(document.querySelector('.modal.open,.viewer.open'))return;
+  const current=document.querySelector('.page.active');
+  if(!current)return;
+  const next=dx<0?'images':'links';
+  if((next==='images'&&current.id==='page-links')||(next==='links'&&current.id==='page-images')){
+   switchPage(next,document.querySelector('.tab[data-page="'+next+'"]'));
+  }
+ },{passive:true});
+})();
 
 let db=null,tempImageData=null;
 const request=indexedDB.open('imageDB',1);
@@ -176,15 +195,13 @@ function saveImage(){
 }
 function closeImgModal(){$('img-modal').classList.remove('open');$('img-name-input').value='';$('img-preview').removeAttribute('src');tempImageData=null}
 $('img-modal').addEventListener('click',e=>{if(e.target===$('img-modal'))closeImgModal()});
-$('img-search').addEventListener('input',loadImages);
 function loadImages(){
  const grid=$('img-grid');if(!db){grid.textContent='画像データを読み込み中…';return}
- const keyword=$('img-search').value.trim().toLowerCase();grid.replaceChildren();
+ grid.replaceChildren();
  const tx=db.transaction('images','readonly');tx.objectStore('images').getAll().onsuccess=e=>{
   const all=e.target.result;$('image-count').textContent=all.length+'件';
-  const list=all.filter(item=>(item.name||'').toLowerCase().includes(keyword));
-  if(!list.length){const empty=document.createElement('div');empty.className='empty';empty.style.gridColumn='1/-1';empty.textContent=all.length?'検索に一致する画像がありません':'画像はまだありません。右上の「＋ 追加」から登録できます。';grid.appendChild(empty);return}
-  list.sort((a,b)=>(b.id||0)-(a.id||0)).forEach(item=>{
+  if(!all.length){const empty=document.createElement('div');empty.className='empty';empty.style.gridColumn='1/-1';empty.textContent='画像はまだありません。上の「＋ 画像を追加」から登録できます。';grid.appendChild(empty);return}
+  all.sort((a,b)=>(b.id||0)-(a.id||0)).forEach(item=>{
    const box=document.createElement('div');box.className='img-box';
    const img=document.createElement('img');img.src=item.src;img.alt=item.name;img.loading='lazy';img.onclick=()=>openImageViewer(item.src,item.name);
    const name=document.createElement('div');name.className='img-name';name.textContent=item.name;
