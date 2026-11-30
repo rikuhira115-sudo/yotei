@@ -52,18 +52,53 @@ input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px #5267d8
 .viewer{z-index:40;background:rgba(0,0,0,.94);padding:20px}.viewer img{max-width:100%;max-height:100%;object-fit:contain}
 @media(max-width:600px){.app{padding:17px 13px calc(24px + env(safe-area-inset-bottom))}.header-date{display:none}.panel{padding:13px;border-radius:16px}.section-head h2{font-size:20px}.add-form{grid-template-columns:1fr 1fr}.add-form .primary{grid-column:1/-1}.img-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.img-box img{height:135px}.link-item{padding:11px}.link-actions{gap:4px}.link-actions .secondary{padding:0 8px}}
 @media(max-width:370px){.img-grid{gap:8px}.img-box{padding:7px}.img-actions .secondary{font-size:11px;padding:0 5px}}
+
+/* App-style redesign */
+:root{--bg:#f4f5f8;--panel:#fff;--text:#202432;--muted:#858b9b;--line:#e9eaf0;--accent:#6575d8;--soft:#edf0ff;--danger:#c14d5a;--shadow:0 10px 32px rgba(32,43,80,.07)}
+body{min-height:100vh;min-height:100svh;background:var(--bg)}
+.app{min-height:100vh;min-height:100svh;max-width:760px;padding:calc(18px + env(safe-area-inset-top)) 18px calc(105px + env(safe-area-inset-bottom));display:flex;flex-direction:column}
+header{margin:0 0 22px;min-height:44px}
+.brand{display:none}
+.header-date{display:block;font-size:12px;letter-spacing:.04em}
+.settings-trigger{width:44px;height:44px;border:1px solid var(--line);border-radius:15px;background:var(--panel);color:var(--text);font-size:20px;box-shadow:var(--shadow)}
+.home-clock{padding:clamp(30px,9vh,76px) 8px clamp(30px,8vh,68px);text-align:center}
+.home-time{font-size:clamp(48px,13vw,76px);font-weight:300;letter-spacing:-.065em;line-height:1;font-variant-numeric:tabular-nums}
+.home-date{margin-top:13px;color:var(--muted);font-size:13px;letter-spacing:.04em}
+.tabs{position:fixed;z-index:20;left:50%;bottom:calc(12px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(440px,calc(100% - 28px));margin:0;padding:7px;gap:7px;border:1px solid var(--line);border-radius:21px;background:color-mix(in srgb,var(--panel) 90%,transparent);box-shadow:0 12px 36px rgba(25,32,60,.13);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.tab{min-height:54px;border:0;border-radius:15px;background:transparent;color:var(--muted);padding:8px 10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12px}
+.tab .tab-icon{font-size:19px;line-height:1}
+.tab.active{background:var(--soft);color:var(--accent)}
+.page.active{animation:pageIn .18s ease-out}
+.section-head{align-items:center;margin-bottom:17px}
+.section-head h2{font-size:22px;letter-spacing:-.03em}
+.section-head p{display:none}
+.panel{border-radius:21px;padding:17px;box-shadow:var(--shadow)}
+.add-form{padding-bottom:15px}
+.link-item,.img-box{border-radius:15px}
+.modal-card{background:var(--panel);color:var(--text);border:1px solid var(--line);box-shadow:0 18px 60px rgba(0,0,0,.18)}
+.modal-card input{background:var(--bg);color:var(--text)}
+.settings-card{width:min(100%,420px)}
+.settings-intro{font-size:13px;color:var(--muted);margin:-5px 0 18px}
+.theme-title{font-size:13px;font-weight:700;margin:18px 0 10px}
+.theme-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.theme-option{border:1px solid var(--line);border-radius:13px;background:var(--panel);padding:10px 7px;color:var(--text);font-size:12px}
+.theme-option[aria-pressed=true]{outline:2px solid var(--accent);outline-offset:1px}
+.theme-dots{display:flex;justify-content:center;gap:5px;margin-bottom:7px}
+.theme-dot{width:17px;height:17px;border-radius:50%;border:1px solid #0001}
+@media(max-width:600px){.app{padding:calc(13px + env(safe-area-inset-top)) 13px calc(105px + env(safe-area-inset-bottom))}.home-clock{padding:clamp(34px,10vh,78px) 8px clamp(35px,9vh,70px)}.panel{padding:14px}.tabs{bottom:calc(9px + env(safe-area-inset-bottom))}}
+
 </style>
 </head>
 <body>
 <div class="app">
 <header>
- <div class="brand"><div class="brand-mark">✦</div><div><h1>マイツール</h1><p class="subtitle">よく使うリンクと画像を、すっきり整理。</p></div></div>
  <div class="header-date" id="today-label"></div>
+ <button class="settings-trigger" type="button" aria-label="設定" onclick="openSettings()">⚙</button>
 </header>
-<nav class="tabs" aria-label="メインメニュー">
- <button class="tab active" data-page="links" onclick="switchPage('links',this)">↗ リンク集</button>
- <button class="tab" data-page="images" onclick="switchPage('images',this)">▧ 画像ストック</button>
-</nav>
+<div class="home-clock" aria-label="現在の日時">
+ <div class="home-time" id="home-time">--:--</div>
+ <div class="home-date" id="home-date"></div>
+</div>
 <main>
 <section id="page-links" class="page active">
  <div class="section-head"><div><h2>リンク集</h2><p>よく使うサイトを登録して、ワンタップで開けます。</p></div><span class="count" id="link-count"></span></div>
@@ -87,6 +122,26 @@ input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px #5267d8
 </section>
 </main>
 </div>
+<nav class="tabs" aria-label="メインメニュー">
+ <button class="tab active" data-page="links" onclick="switchPage('links',this)"><span class="tab-icon">↗</span>リンク集</button>
+ <button class="tab" data-page="images" onclick="switchPage('images',this)"><span class="tab-icon">▧</span>画像ストック</button>
+</nav>
+<div id="settings-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+ <div class="modal-card settings-card">
+  <h3 id="settings-title">設定</h3>
+  <p class="settings-intro">アプリの見た目をカスタマイズできます。</p>
+  <div class="theme-title">着せ替え</div>
+  <div class="theme-options">
+   <button class="theme-option" data-theme="light" onclick="setTheme('light')" aria-pressed="true"><span class="theme-dots"><i class="theme-dot" style="background:#f4f5f8"></i><i class="theme-dot" style="background:#6575d8"></i><i class="theme-dot" style="background:#fff"></i></span>ライト</button>
+   <button class="theme-option" data-theme="dark" onclick="setTheme('dark')" aria-pressed="false"><span class="theme-dots"><i class="theme-dot" style="background:#171923"></i><i class="theme-dot" style="background:#9b9cff"></i><i class="theme-dot" style="background:#242735"></i></span>ダーク</button>
+   <button class="theme-option" data-theme="mint" onclick="setTheme('mint')" aria-pressed="false"><span class="theme-dots"><i class="theme-dot" style="background:#eef7f3"></i><i class="theme-dot" style="background:#3e9b7d"></i><i class="theme-dot" style="background:#fff"></i></span>ミント</button>
+   <button class="theme-option" data-theme="pink" onclick="setTheme('pink')" aria-pressed="false"><span class="theme-dots"><i class="theme-dot" style="background:#fff1f5"></i><i class="theme-dot" style="background:#d66d91"></i><i class="theme-dot" style="background:#fff"></i></span>ピンク</button>
+   <button class="theme-option" data-theme="ocean" onclick="setTheme('ocean')" aria-pressed="false"><span class="theme-dots"><i class="theme-dot"><i class="theme-dot" style="background:#edf5fb"></i></i><i class="theme-dot" style="background:#4386b7"></i><i class="theme-dot" style="background:#fff"></i></span>ブルー</button>
+   <button class="theme-option" data-theme="lavender" onclick="setTheme('lavender')" aria-pressed="false"><span class="theme-dots"><i class="theme-dot" style="background:#f3effb"></i><i class="theme-dot" style="background:#8970bd"></i><i class="theme-dot" style="background:#fff"></i></span>ラベンダー</button>
+  </div>
+  <div class="modal-actions"><button class="primary" onclick="closeSettings()">閉じる</button></div>
+ </div>
+</div>
 <div id="img-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="img-modal-title">
  <div class="modal-card"><h3 id="img-modal-title">画像を追加</h3><img id="img-preview" alt="追加する画像のプレビュー"><input id="img-name-input" placeholder="画像の名前" maxlength="100"><div class="modal-actions"><button class="secondary" onclick="closeImgModal()">キャンセル</button><button class="primary" onclick="saveImage()">保存する</button></div></div>
 </div>
@@ -105,7 +160,32 @@ input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px #5267d8
  }catch(error){console.warn('旧カレンダーメモの削除に失敗しました',error)}
 })();
 const $=id=>document.getElementById(id);
-$('today-label').textContent=new Intl.DateTimeFormat('ja-JP',{year:'numeric',month:'long',day:'numeric',weekday:'short'}).format(new Date());
+function updateClock(){
+ const now=new Date();
+ $('today-label').textContent=new Intl.DateTimeFormat('ja-JP',{month:'long',day:'numeric',weekday:'short'}).format(now);
+ $('home-time').textContent=new Intl.DateTimeFormat('ja-JP',{hour:'2-digit',minute:'2-digit',hour12:false}).format(now);
+ $('home-date').textContent=new Intl.DateTimeFormat('ja-JP',{year:'numeric',month:'long',day:'numeric',weekday:'long'}).format(now);
+}
+updateClock();setInterval(updateClock,10000);
+const themes={
+ light:{bg:'#f4f5f8',panel:'#ffffff',text:'#202432',muted:'#858b9b',line:'#e9eaf0',accent:'#6575d8',soft:'#edf0ff'},
+ dark:{bg:'#171923',panel:'#242735',text:'#f1f2f8',muted:'#a3a8ba',line:'#383c4d',accent:'#9b9cff',soft:'#34354f'},
+ mint:{bg:'#eef7f3',panel:'#ffffff',text:'#20352e',muted:'#71877d',line:'#dcebe4',accent:'#3e9b7d',soft:'#e1f3eb'},
+ pink:{bg:'#fff1f5',panel:'#ffffff',text:'#3d2731',muted:'#9a7887',line:'#f1dce5',accent:'#d66d91',soft:'#fce2ec'},
+ ocean:{bg:'#edf5fb',panel:'#ffffff',text:'#203448',muted:'#71879a',line:'#dce8f1',accent:'#4386b7',soft:'#e0effa'},
+ lavender:{bg:'#f3effb',panel:'#ffffff',text:'#332b45',muted:'#85799d',line:'#e5def2',accent:'#8970bd',soft:'#ebe4f8'}
+};
+function setTheme(name){
+ const t=themes[name]||themes.light,root=document.documentElement;
+ Object.entries(t).forEach(([key,value])=>root.style.setProperty('--'+key,value));
+ document.querySelectorAll('.theme-option').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.theme===name)));
+ localStorage.setItem('app-theme',name);
+ document.querySelector('meta[name="theme-color"]').content=t.bg;
+}
+function openSettings(){$('settings-modal').classList.add('open')}
+function closeSettings(){$('settings-modal').classList.remove('open')}
+$('settings-modal').addEventListener('click',e=>{if(e.target===$('settings-modal'))closeSettings()});
+setTheme(localStorage.getItem('app-theme')||'light');
 function switchPage(page,tab){
  document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id==='page-'+page));
  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.page===page));
@@ -221,7 +301,7 @@ function editImageName(id){
  tx.oncomplete=loadImages;
 }
 function deleteImage(id){if(!confirm('この画像を削除しますか？'))return;const tx=db.transaction('images','readwrite');tx.objectStore('images').delete(id);tx.oncomplete=loadImages}
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeImgModal();closeEditLink();closeImageViewer()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeImgModal();closeEditLink();closeImageViewer();closeSettings()}});
 </script>
 </body>
 </html>
