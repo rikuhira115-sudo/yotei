@@ -2,491 +2,284 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
-<title>Dashboard</title>
-
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f7f8fc">
+<title>予定ノート</title>
 <style>
-    body {
-        margin: 0;
-        font-family: sans-serif;
-        background: #f5f5f5;
-        -webkit-text-size-adjust: 100%;
-    }
-
-    /* 入力時のズーム防止 */
-    input, textarea, button {
-        font-size: 16px;
-    }
-
-    /* タブ */
-    .tabs {
-        position: fixed;
-        bottom: 0;
-        width: 100%;
-        display: flex;
-        background: #fff;
-        border-top: 1px solid #ccc;
-        z-index: 5;
-        height: 60px;
-    }
-    .tab {
-        flex: 1;
-        text-align: center;
-        padding: 18px 0;
-        cursor: pointer;
-    }
-    .tab.active {
-        background: #e0f2f1;
-        font-weight: bold;
-    }
-
-    .page {
-        display: none;
-        padding: 16px;
-        padding-bottom: 100px;
-    }
-    .page.active {
-        display: block;
-    }
-
-    /* カレンダー */
-    #calendar {
-        display: grid;
-        grid-template-columns: repeat(7, 1fr);
-        gap: 8px;
-        margin-top: 10px;
-    }
-    .day {
-        background: #fff;
-        padding: 14px 0;
-        text-align: center;
-        border-radius: 8px;
-        border: 1px solid #ddd;
-        cursor: pointer;
-    }
-    .today {
-        background: #ffe0b2;
-        border-color: #ff9800;
-    }
-    .selected {
-        background: #b2dfdb;
-        border-color: #009688;
-    }
-    .dot {
-        width: 6px;
-        height: 6px;
-        background: #009688;
-        border-radius: 50%;
-        margin: 4px auto 0;
-    }
-
-    textarea {
-        width: 100%;
-        height: 140px;
-        margin-top: 10px;
-        padding: 12px;
-        border-radius: 8px;
-        border: 1px solid #ccc;
-        resize: none;
-    }
-
-    /* リンク */
-    .link-item {
-        background: #fff;
-        padding: 14px;
-        margin-bottom: 12px;
-        border-radius: 8px;
-        border: 1px solid #ddd;
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-    }
-
-    /* 画像 */
-    .img-grid {
-        display: grid;
-        grid-template-columns: repeat(2, 1fr);
-        gap: 14px;
-    }
-    .img-box {
-        background: #fff;
-        padding: 12px;
-        border-radius: 8px;
-        border: 1px solid #ddd;
-        text-align: center;
-    }
-    .img-box img {
-        width: 100%;
-        border-radius: 8px;
-        margin-bottom: 8px;
-        cursor: pointer;
-    }
-
-    /* 画像拡大表示 */
-    #img-viewer {
-        display:none;
-        position:fixed;
-        top:0; left:0;
-        width:100%; height:100%;
-        background:rgba(0,0,0,0.9);
-        z-index:20;
-        justify-content:center;
-        align-items:center;
-    }
-    #img-viewer-img {
-        max-width:90%;
-        max-height:90%;
-        border-radius:10px;
-    }
-
-    /* 画像追加モーダル */
-    #img-modal {
-        display:none;
-        position:fixed;
-        top:0; left:0;
-        width:100%; height:100%;
-        background:rgba(0,0,0,0.5);
-        z-index:15;
-        overflow-y:auto;
-        padding:20px 0;
-    }
-    #img-modal-content {
-        background:#fff;
-        margin:auto;
-        padding:20px;
-        border-radius:10px;
-        width:90%;
-        max-width:350px;
-        text-align:center;
-    }
-    #img-preview {
-        width:100%;
-        height:auto;
-        border-radius:8px;
-        margin-bottom:12px;
-    }
-    .modal-btn {
-        width:100%;
-        padding:14px;
-        margin-top:10px;
-        border:none;
-        border-radius:8px;
-        font-size:16px;
-        cursor:pointer;
-    }
-    .save-btn {
-        background:#009688;
-        color:#fff;
-    }
-    .cancel-btn {
-        background:#ddd;
-    }
+:root{--bg:#f6f7fb;--panel:#fff;--text:#202536;--muted:#778096;--line:#e8eaf1;--accent:#5267d8;--accent-soft:#edf0ff;--good:#19866b;--shadow:0 8px 28px rgba(32,43,80,.06)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;-webkit-text-size-adjust:100%}
+button,input,textarea{font:inherit}
+button{cursor:pointer}
+.app{max-width:980px;margin:0 auto;padding:24px 22px 110px}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:24px}
+.brand{display:flex;align-items:center;gap:11px}
+.brand-mark{width:42px;height:42px;border-radius:14px;background:var(--accent);color:white;display:grid;place-items:center;font-size:21px}
+.brand h1{font-size:20px;margin:0;letter-spacing:.02em}
+.brand p{font-size:12px;color:var(--muted);margin:3px 0 0}
+.header-date{font-size:13px;color:var(--muted);text-align:right}
+.page{display:none}.page.active{display:block}
+.section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin:0 0 16px}
+.section-head h2{font-size:23px;margin:0}.section-head p{color:var(--muted);font-size:13px;margin:5px 0 0}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:20px;box-shadow:var(--shadow);margin-bottom:16px}
+.month-nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:17px}
+.month-title{font-size:18px;font-weight:750}
+.nav-actions{display:flex;gap:7px;align-items:center}
+.icon-btn,.today-btn{height:38px;min-width:38px;border:1px solid var(--line);background:#fff;border-radius:11px;color:var(--text)}
+.today-btn{padding:0 13px;font-size:13px;font-weight:650}
+.weekdays,.calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.weekdays{margin-bottom:7px}
+.weekday{text-align:center;color:var(--muted);font-size:11px;font-weight:700;padding:5px 0}
+.weekday:first-child{color:#d46a75}.weekday:last-child{color:#5c78c9}
+.day{position:relative;min-height:66px;border:1px solid transparent;border-radius:12px;background:#f8f9fc;color:var(--text);display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:9px 3px 5px;gap:5px}
+.day:hover{border-color:#cbd2f8}.day.outside{opacity:.3;background:transparent}.day.today{background:#fff8e8;border-color:#f0d28c}.day.selected{background:var(--accent-soft);border:1.5px solid var(--accent);font-weight:750}
+.day-number{font-size:14px}.day-dot{width:5px;height:5px;border-radius:50%;background:var(--accent)}
+.day.sunday .day-number{color:#d46a75}.day.saturday .day-number{color:#5c78c9}
+.selected-date{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
+.selected-date h3{font-size:17px;margin:0}.save-status{font-size:12px;color:var(--good)}
+textarea{width:100%;min-height:160px;resize:vertical;border:1px solid var(--line);border-radius:13px;padding:14px;background:#fbfcff;color:var(--text);line-height:1.7;outline:none}
+textarea:focus,input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(82,103,216,.1);outline:none}
+.hint{font-size:12px;color:var(--muted);margin:9px 2px 0}
+.search{width:100%;height:46px;padding:0 14px;border:1px solid var(--line);border-radius:12px;background:#fff;margin-bottom:14px}
+.link-form{display:grid;grid-template-columns:1fr 1.5fr auto;gap:9px;margin-top:14px}
+input{min-width:0;height:44px;padding:0 12px;border:1px solid var(--line);border-radius:11px;background:#fff}
+.primary{border:0;border-radius:11px;background:var(--accent);color:white;padding:0 17px;font-weight:700;min-height:44px}
+.secondary{border:1px solid var(--line);border-radius:10px;background:#fff;padding:8px 11px;color:var(--text);font-size:12px}
+.danger{color:#c14d5a}
+.link-list{display:grid;gap:9px}
+.link-item{display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid var(--line);border-radius:13px;padding:13px}
+.link-name{font-weight:650;text-decoration:none;color:var(--accent);overflow-wrap:anywhere}
+.link-actions{display:flex;gap:6px;flex-shrink:0}
+.empty{padding:28px 12px;text-align:center;color:var(--muted);font-size:13px;background:#fafbfe;border:1px dashed var(--line);border-radius:13px}
+.image-toolbar{display:flex;gap:9px;align-items:center;margin-bottom:14px}
+.image-toolbar .search{margin:0;flex:1}
+.img-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.img-box{border:1px solid var(--line);border-radius:14px;padding:9px;background:#fff;min-width:0}
+.img-box img{width:100%;height:150px;object-fit:cover;border-radius:9px;display:block;cursor:zoom-in;background:#f1f2f6}
+.img-box .img-name{font-size:13px;font-weight:650;margin:9px 2px;overflow-wrap:anywhere}
+.img-actions{display:flex;gap:6px}
+.img-actions button{flex:1}
+.tabs{position:fixed;z-index:10;bottom:0;left:0;right:0;display:flex;justify-content:center;gap:6px;padding:9px 14px calc(9px + env(safe-area-inset-bottom));background:rgba(255,255,255,.94);border-top:1px solid var(--line);backdrop-filter:blur(14px)}
+.tab{flex:1;max-width:220px;border:0;border-radius:12px;background:transparent;color:var(--muted);padding:10px 6px;font-size:13px;font-weight:650}
+.tab.active{background:var(--accent-soft);color:var(--accent)}
+.modal{display:none;position:fixed;inset:0;z-index:30;background:rgba(20,25,42,.58);align-items:center;justify-content:center;padding:18px}
+.modal.open{display:flex}
+.modal-card{background:#fff;border-radius:18px;padding:20px;width:min(100%,390px);max-height:90vh;overflow:auto}
+.modal-card h3{margin:0 0 14px}.modal-card input{width:100%;margin-bottom:10px}
+.modal-card img{width:100%;max-height:260px;object-fit:contain;border-radius:10px;margin-bottom:12px;background:#f4f5f8}
+.modal-actions{display:flex;gap:8px;margin-top:10px}.modal-actions button{flex:1}
+.viewer{display:none;position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.93);align-items:center;justify-content:center;padding:20px}
+.viewer.open{display:flex}.viewer img{max-width:100%;max-height:100%;object-fit:contain}
+@media(min-width:760px){.tabs{position:static;justify-content:flex-start;background:transparent;border:0;backdrop-filter:none;padding:0;margin:-5px 0 22px}.tab{flex:0 0 auto;max-width:none;padding:11px 20px;background:#fff;border:1px solid var(--line)}.app{padding-bottom:40px}.page{padding-bottom:10px}}
+@media(max-width:560px){.app{padding:17px 13px 100px}.header-date{display:none}.panel{padding:14px;border-radius:16px}.day{min-height:55px;padding-top:8px;border-radius:10px}.weekdays,.calendar{gap:4px}.img-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.img-box img{height:130px}.link-form{grid-template-columns:1fr 1fr}.link-form .primary{grid-column:1/-1}.section-head h2{font-size:21px}}
 </style>
 </head>
 <body>
+<div class="app">
+<header>
+  <div class="brand"><div class="brand-mark">✓</div><div><h1>予定ノート</h1><p>予定も、よく使うものも、ここに。</p></div></div>
+  <div class="header-date" id="header-date"></div>
+</header>
 
-<!-- 予定 -->
-<div id="page-schedule" class="page active">
-    <h2>予定</h2>
+<nav class="tabs" aria-label="メインメニュー">
+  <button class="tab active" data-page="schedule" onclick="switchPage('schedule',this)">▦　予定</button>
+  <button class="tab" data-page="links" onclick="switchPage('links',this)">↗　リンク集</button>
+  <button class="tab" data-page="images" onclick="switchPage('images',this)">▧　画像ストック</button>
+</nav>
 
-    <div style="display:flex; justify-content:space-between; align-items:center;">
-        <button onclick="changeMonth(-1)">←</button>
-        <div id="calendar-title" style="font-size:18px; font-weight:bold;"></div>
-        <button onclick="changeMonth(1)">→</button>
+<main>
+<section id="page-schedule" class="page active">
+  <div class="section-head"><div><h2>カレンダー</h2><p>日付を選ぶと、その日のメモを確認・編集できます。</p></div></div>
+  <div class="panel">
+    <div class="month-nav">
+      <div class="month-title" id="calendar-title"></div>
+      <div class="nav-actions"><button class="today-btn" onclick="goToday()">今日</button><button class="icon-btn" aria-label="前の月" onclick="changeMonth(-1)">‹</button><button class="icon-btn" aria-label="次の月" onclick="changeMonth(1)">›</button></div>
     </div>
+    <div class="weekdays"><div class="weekday">日</div><div class="weekday">月</div><div class="weekday">火</div><div class="weekday">水</div><div class="weekday">木</div><div class="weekday">金</div><div class="weekday">土</div></div>
+    <div id="calendar" class="calendar"></div>
+  </div>
+  <div class="panel">
+    <div class="selected-date"><h3 id="selected-date-title">日付を選択してください</h3><span class="save-status" id="save-status" aria-live="polite">自動保存</span></div>
+    <textarea id="memo" placeholder="この日の予定やメモを入力…"></textarea>
+    <p class="hint">入力内容は自動で保存されます。この端末・ブラウザ内に保存されます。</p>
+  </div>
+</section>
 
-    <div id="calendar"></div>
+<section id="page-links" class="page">
+  <div class="section-head"><div><h2>リンク集</h2><p>よく使うサイトをまとめて、すぐに開けます。</p></div></div>
+  <div class="panel">
+    <input id="link-search" class="search" placeholder="リンク名で検索…" oninput="loadLinks()" aria-label="リンク検索">
+    <div id="link-list" class="link-list"></div>
+    <div class="link-form">
+      <input id="link-name" placeholder="サイト名" aria-label="サイト名">
+      <input id="link-url" placeholder="https://example.com" inputmode="url" aria-label="URL">
+      <button class="primary" onclick="addLink()">＋ 追加</button>
+    </div>
+    <p class="hint">URLは https:// から入力してください。</p>
+  </div>
+</section>
 
-    <h3 id="selected-date-title"></h3>
-    <textarea id="memo" placeholder="予定を入力…"></textarea>
-</div>
-
-<!-- リンク -->
-<div id="page-links" class="page">
-    <h2>リンク集</h2>
-
-    <input id="link-search" placeholder="検索…" oninput="loadLinks()" style="width:100%; padding:10px; margin-bottom:12px; border-radius:8px; border:1px solid #ccc;">
-
-    <div id="link-list"></div>
-
-    <input id="link-name" placeholder="名前" style="width:48%; padding:10px; border-radius:8px; border:1px solid #ccc;">
-    <input id="link-url" placeholder="URL" style="width:48%; padding:10px; border-radius:8px; border:1px solid #ccc;">
-    <button onclick="addLink()" style="margin-top:10px; padding:12px; width:100%;">追加</button>
-
-    <hr style="margin:20px 0;">
-
-    <button onclick="pasteURL()" style="width:100%; padding:14px;">コピーしたURLを追加</button>
-</div>
-
-<!-- 画像 -->
-<div id="page-images" class="page">
-    <h2>画像ストック</h2>
-
-    <button onclick="document.getElementById('img-input').click()" style="padding:14px; width:100%; border-radius:8px;">画像を追加</button>
-    <input type="file" id="img-input" accept="image/*" style="display:none;">
-
-    <input id="img-search" placeholder="画像検索…" oninput="loadImages()" style="width:100%; padding:10px; margin:14px 0; border-radius:8px; border:1px solid #ccc;">
-
+<section id="page-images" class="page">
+  <div class="section-head"><div><h2>画像ストック</h2><p>画像を保存して、名前で検索できます。</p></div></div>
+  <div class="panel">
+    <div class="image-toolbar">
+      <input id="img-search" class="search" placeholder="画像名で検索…" oninput="loadImages()" aria-label="画像検索">
+      <button class="primary" onclick="document.getElementById('img-input').click()">＋ 追加</button>
+    </div>
+    <input type="file" id="img-input" accept="image/*" hidden>
     <div id="img-grid" class="img-grid"></div>
+  </div>
+</section>
+</main>
 </div>
 
-<!-- 画像拡大表示 -->
-<div id="img-viewer">
-    <img id="img-viewer-img">
+<div id="img-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="img-modal-title">
+  <div class="modal-card">
+    <h3 id="img-modal-title">画像を追加</h3>
+    <img id="img-preview" alt="追加する画像のプレビュー">
+    <input id="img-name-input" placeholder="画像の名前">
+    <div class="modal-actions"><button class="secondary" onclick="closeImgModal()">キャンセル</button><button class="primary" onclick="saveImage()">保存する</button></div>
+  </div>
 </div>
-
-<!-- 画像追加モーダル -->
-<div id="img-modal">
-    <div id="img-modal-content">
-        <h3>画像を追加</h3>
-        <img id="img-preview">
-        <input id="img-name-input" placeholder="名前を入力" style="width:100%; padding:12px; border-radius:8px; border:1px solid #ccc; margin-bottom:12px;">
-        <button class="modal-btn save-btn" onclick="saveImage()">保存</button>
-        <button class="modal-btn cancel-btn" onclick="closeImgModal()">キャンセル</button>
-    </div>
-</div>
-
-<!-- タブ -->
-<div class="tabs">
-    <div class="tab active" onclick="switchPage('schedule', this)">予定</div>
-    <div class="tab" onclick="switchPage('links', this)">リンク</div>
-    <div class="tab" onclick="switchPage('images', this)">画像</div>
-</div>
+<div id="img-viewer" class="viewer" role="dialog" aria-modal="true" aria-label="画像拡大表示" onclick="closeImageViewer()"><img id="img-viewer-img" alt="拡大画像"></div>
 
 <script>
-/* IndexedDB 初期化 */
-let db;
-const request = indexedDB.open("imageDB", 1);
-
-request.onupgradeneeded = function (event) {
-    db = event.target.result;
-    const store = db.createObjectStore("images", { keyPath: "id" });
-    store.createIndex("name", "name", { unique: false });
-};
-
-request.onsuccess = function (event) {
-    db = event.target.result;
-    loadImages();
-};
-
-/* ページ切り替え */
-function switchPage(page, tab) {
-    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
-    document.getElementById("page-" + page).classList.add('active');
-
-    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-    tab.classList.add('active');
-}
-
-/* カレンダー */
+const $ = id => document.getElementById(id);
+const pad = n => String(n).padStart(2,'0');
 let current = new Date();
-let selectedDate = null;
+let selectedDate = dateKey(new Date());
+let saveTimer = null;
+function dateKey(d){return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
+function parseDate(key){const p=key.split('-').map(Number);return new Date(p[0],p[1]-1,p[2])}
+function prettyDate(key){const d=parseDate(key);return d.getFullYear()+'年'+(d.getMonth()+1)+'月'+d.getDate()+'日（'+['日','月','火','水','木','金','土'][d.getDay()]+'）'}
+$('header-date').textContent = new Date().getFullYear()+'年'+(new Date().getMonth()+1)+'月'+new Date().getDate()+'日';
 
-function generateCalendar() {
-    const year = current.getFullYear();
-    const month = current.getMonth();
-
-    document.getElementById("calendar-title").textContent = `${year}年 ${month + 1}月`;
-
-    const firstDay = new Date(year, month, 1).getDay();
-    const lastDate = new Date(year, month + 1, 0).getDate();
-
-    const cal = document.getElementById("calendar");
-    cal.innerHTML = "";
-
-    for (let i = 0; i < firstDay; i++) {
-        cal.innerHTML += `<div></div>`;
-    }
-
-    for (let d = 1; d <= lastDate; d++) {
-        const dateStr = `${year}-${month + 1}-${d}`;
-        const today = new Date();
-        let cls = "day";
-
-        if (d === today.getDate() && month === today.getMonth() && year === today.getFullYear()) {
-            cls += " today";
-        }
-        if (dateStr === selectedDate) cls += " selected";
-
-        const hasMemo = localStorage.getItem("memo-" + dateStr);
-
-        cal.innerHTML += `
-            <div class="${cls}" onclick="selectDate('${dateStr}')">
-                ${d}
-                ${hasMemo ? '<div class="dot"></div>' : ''}
-            </div>
-        `;
-    }
+function switchPage(page,tab){
+ document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id==='page-'+page));
+ document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t===tab));
+ if(page==='images' && db) loadImages();
 }
-
-function changeMonth(diff) {
-    current.setMonth(current.getMonth() + diff);
-    generateCalendar();
+function generateCalendar(){
+ const y=current.getFullYear(),m=current.getMonth();
+ $('calendar-title').textContent=y+'年 '+(m+1)+'月';
+ const cal=$('calendar');cal.replaceChildren();
+ const first=new Date(y,m,1).getDay(),last=new Date(y,m+1,0).getDate();
+ const today=dateKey(new Date());
+ for(let i=0;i<first;i++){const blank=document.createElement('div');cal.appendChild(blank)}
+ for(let day=1;day<=last;day++){
+  const key=y+'-'+(m+1)+'-'+day;
+  const d=new Date(y,m,day);
+  const btn=document.createElement('button');btn.type='button';btn.className='day';
+  if(key===today)btn.classList.add('today');
+  if(key===selectedDate)btn.classList.add('selected');
+  if(d.getDay()===0)btn.classList.add('sunday');
+  if(d.getDay()===6)btn.classList.add('saturday');
+  btn.setAttribute('aria-label',prettyDate(key));
+  btn.setAttribute('aria-pressed',key===selectedDate?'true':'false');
+  const num=document.createElement('span');num.className='day-number';num.textContent=day;btn.appendChild(num);
+  if(localStorage.getItem('memo-'+key)){const dot=document.createElement('span');dot.className='day-dot';dot.setAttribute('aria-label','メモあり');btn.appendChild(dot)}
+  btn.addEventListener('click',()=>selectDate(key));cal.appendChild(btn);
+ }
 }
-
-function selectDate(date) {
-    selectedDate = date;
-    document.getElementById("selected-date-title").textContent = date;
-    document.getElementById("memo").value = localStorage.getItem("memo-" + date) || "";
-    generateCalendar();
+function changeMonth(diff){current=new Date(current.getFullYear(),current.getMonth()+diff,1);generateCalendar()}
+function goToday(){const d=new Date();current=new Date(d.getFullYear(),d.getMonth(),1);selectDate(dateKey(d))}
+function selectDate(key){
+ selectedDate=key;$('selected-date-title').textContent=prettyDate(key);
+ $('memo').value=localStorage.getItem('memo-'+key)||'';
+ $('save-status').textContent='保存済み';generateCalendar();
 }
+$('memo').addEventListener('input',()=>{
+ if(!selectedDate)return;
+ $('save-status').textContent='保存中…';
+ clearTimeout(saveTimer);
+ saveTimer=setTimeout(()=>{
+  localStorage.setItem('memo-'+selectedDate,$('memo').value);
+  $('save-status').textContent='保存済み';generateCalendar();
+ },250);
+});
+current=new Date();current=new Date(current.getFullYear(),current.getMonth(),1);
+selectDate(selectedDate);
 
-document.getElementById("memo").oninput = () => {
-    if (selectedDate) {
-        localStorage.setItem("memo-" + selectedDate, document.getElementById("memo").value);
-        generateCalendar();
-    }
-};
-
-generateCalendar();
-
-/* リンク */
-function loadLinks() {
-    const keyword = document.getElementById("link-search").value.toLowerCase();
-    const list = JSON.parse(localStorage.getItem("links") || "[]");
-    const container = document.getElementById("link-list");
-    container.innerHTML = "";
-
-    list
-        .filter(item => item.name.toLowerCase().includes(keyword))
-        .forEach((item, index) => {
-            container.innerHTML += `
-                <div class="link-item">
-                    <a href="${item.url}" target="_blank">${item.name}</a>
-                    <button onclick="deleteLink(${index})">削除</button>
-                </div>
-            `;
-        });
+function readLinks(){try{return JSON.parse(localStorage.getItem('links')||'[]')}catch(e){return []}}
+function loadLinks(){
+ const keyword=$('link-search').value.trim().toLowerCase(),container=$('link-list');container.replaceChildren();
+ const list=readLinks();
+ const matches=list.map((item,index)=>({item,index})).filter(x=>(x.item.name||'').toLowerCase().includes(keyword));
+ if(!matches.length){const empty=document.createElement('div');empty.className='empty';empty.textContent=list.length?'検索に一致するリンクがありません':'まだリンクがありません。下のフォームから追加できます。';container.appendChild(empty);return}
+ matches.forEach(({item,index})=>{
+  const row=document.createElement('div');row.className='link-item';
+  const a=document.createElement('a');a.className='link-name';a.textContent=item.name||'名前なし';a.href=item.url;a.target='_blank';a.rel='noopener noreferrer';
+  const actions=document.createElement('div');actions.className='link-actions';
+  const edit=document.createElement('button');edit.className='secondary';edit.textContent='編集';edit.onclick=()=>editLink(index);
+  const del=document.createElement('button');del.className='secondary danger';del.textContent='削除';del.onclick=()=>deleteLink(index);
+  actions.append(edit,del);row.append(a,actions);container.appendChild(row);
+ });
 }
-
-function addLink() {
-    const name = document.getElementById("link-name").value;
-    const url = document.getElementById("link-url").value;
-    if (!name || !url) return;
-
-    const list = JSON.parse(localStorage.getItem("links") || "[]");
-    list.push({ name, url });
-    localStorage.setItem("links", JSON.stringify(list));
-    loadLinks();
+function normalizeUrl(value){
+ let url;try{url=new URL(value.trim())}catch(e){return null}
+ return ['http:','https:'].includes(url.protocol)?url.href:null;
 }
-
-function deleteLink(i) {
-    const list = JSON.parse(localStorage.getItem("links") || "[]");
-    list.splice(i, 1);
-    localStorage.setItem("links", JSON.stringify(list));
-    loadLinks();
+function addLink(){
+ const name=$('link-name').value.trim(),url=normalizeUrl($('link-url').value);
+ if(!name){alert('サイト名を入力してください');return}
+ if(!url){alert('正しいURL（https:// または http://）を入力してください');return}
+ const list=readLinks();list.push({name,url});localStorage.setItem('links',JSON.stringify(list));
+ $('link-name').value='';$('link-url').value='';loadLinks();
 }
-
+function editLink(i){
+ const list=readLinks(),item=list[i];if(!item)return;
+ const name=prompt('サイト名を変更',item.name);if(name===null)return;
+ const urlText=prompt('URLを変更',item.url);if(urlText===null)return;
+ const url=normalizeUrl(urlText);if(!name.trim()||!url){alert('サイト名と正しいURLを入力してください');return}
+ list[i]={name:name.trim(),url};localStorage.setItem('links',JSON.stringify(list));loadLinks();
+}
+function deleteLink(i){if(!confirm('このリンクを削除しますか？'))return;const list=readLinks();list.splice(i,1);localStorage.setItem('links',JSON.stringify(list));loadLinks()}
 loadLinks();
 
-/* 画像（IndexedDB） */
-let tempImageData = null;
-
-document.getElementById("img-input").onchange = function () {
-    const file = this.files[0];
-    if (!file) return;
-
-    const reader = new FileReader();
-    reader.onload = function () {
-        tempImageData = reader.result;
-        document.getElementById("img-preview").src = tempImageData;
-        document.getElementById("img-modal").style.display = "block";
-    };
-    reader.readAsDataURL(file);
-};
-
-function saveImage() {
-    const name = document.getElementById("img-name-input").value;
-    if (!name) {
-        alert("名前を入力してください");
-        return;
-    }
-
-    const tx = db.transaction("images", "readwrite");
-    const store = tx.objectStore("images");
-
-    store.add({
-        id: Date.now(),
-        name,
-        src: tempImageData
-    });
-
-    tx.oncomplete = () => {
-        closeImgModal();
-        loadImages();
-    };
+let db=null,tempImageData=null;
+const request=indexedDB.open('imageDB',1);
+request.onupgradeneeded=e=>{const database=e.target.result;if(!database.objectStoreNames.contains('images')){const store=database.createObjectStore('images',{keyPath:'id'});store.createIndex('name','name',{unique:false})}};
+request.onsuccess=e=>{db=e.target.result;loadImages()};
+request.onerror=()=>{$('img-grid').textContent='画像データを開けませんでした。ブラウザの設定をご確認ください。'};
+$('img-input').addEventListener('change',function(){
+ const file=this.files&&this.files[0];if(!file)return;
+ if(!file.type.startsWith('image/')){alert('画像ファイルを選択してください');this.value='';return}
+ const reader=new FileReader();reader.onload=()=>{tempImageData=reader.result;$('img-preview').src=tempImageData;$('img-name-input').value=file.name.replace(/\.[^.]+$/,'');$('img-modal').classList.add('open');$('img-name-input').focus()};reader.readAsDataURL(file);this.value='';
+});
+function saveImage(){
+ const name=$('img-name-input').value.trim();if(!name){alert('画像の名前を入力してください');return}
+ if(!db||!tempImageData){alert('画像を読み込めませんでした');return}
+ const tx=db.transaction('images','readwrite');tx.objectStore('images').add({id:Date.now(),name,src:tempImageData});
+ tx.oncomplete=()=>{closeImgModal();loadImages()};tx.onerror=()=>alert('画像を保存できませんでした。空き容量をご確認ください。');
 }
-
-function closeImgModal() {
-    document.getElementById("img-modal").style.display = "none";
-    document.getElementById("img-name-input").value = "";
-    tempImageData = null;
+function closeImgModal(){$('img-modal').classList.remove('open');$('img-name-input').value='';$('img-preview').removeAttribute('src');tempImageData=null}
+$('img-modal').addEventListener('click',e=>{if(e.target===$('img-modal'))closeImgModal()});
+function loadImages(){
+ const grid=$('img-grid');if(!db){grid.textContent='画像データを読み込み中…';return}
+ const keyword=$('img-search').value.trim().toLowerCase();grid.replaceChildren();
+ const tx=db.transaction('images','readonly');tx.objectStore('images').getAll().onsuccess=e=>{
+  const list=e.target.result.filter(item=>(item.name||'').toLowerCase().includes(keyword));
+  if(!list.length){const empty=document.createElement('div');empty.className='empty';empty.style.gridColumn='1/-1';empty.textContent=keyword?'検索に一致する画像がありません':'保存した画像はまだありません。右上の「追加」から登録できます。';grid.appendChild(empty);return}
+  list.forEach(item=>{
+   const box=document.createElement('div');box.className='img-box';
+   const img=document.createElement('img');img.src=item.src;img.alt=item.name;img.loading='lazy';img.onclick=()=>openImageViewer(item.src,item.name);
+   const name=document.createElement('div');name.className='img-name';name.textContent=item.name;
+   const actions=document.createElement('div');actions.className='img-actions';
+   const edit=document.createElement('button');edit.className='secondary';edit.textContent='名前変更';edit.onclick=()=>editImageName(item.id);
+   const del=document.createElement('button');del.className='secondary danger';del.textContent='削除';del.onclick=()=>deleteImage(item.id);
+   actions.append(edit,del);box.append(img,name,actions);grid.appendChild(box);
+  });
+ };
 }
-
-function loadImages() {
-    const keyword = document.getElementById("img-search").value.toLowerCase();
-    const grid = document.getElementById("img-grid");
-    grid.innerHTML = "";
-
-    const tx = db.transaction("images", "readonly");
-    const store = tx.objectStore("images");
-
-    store.getAll().onsuccess = function (event) {
-        const list = event.target.result;
-
-        list
-            .filter(item => item.name.toLowerCase().includes(keyword))
-            .forEach(item => {
-                grid.innerHTML += `
-                    <div class="img-box">
-                        <img src="${item.src}" onclick="openImageViewer('${item.src}')">
-                        <div>${item.name}</div>
-                        <button onclick="editImageName(${item.id})">名前変更</button>
-                        <button onclick="deleteImage(${item.id})">削除</button>
-                    </div>
-                `;
-            });
-    };
+function openImageViewer(src,name){$('img-viewer-img').src=src;$('img-viewer-img').alt=name||'拡大画像';$('img-viewer').classList.add('open')}
+function closeImageViewer(){$('img-viewer').classList.remove('open');$('img-viewer-img').removeAttribute('src')}
+function editImageName(id){
+ const tx=db.transaction('images','readwrite'),store=tx.objectStore('images');
+ store.get(id).onsuccess=e=>{const item=e.target.result;if(!item)return;const name=prompt('新しい名前を入力してください',item.name);if(name&&name.trim()){item.name=name.trim();store.put(item)}};
+ tx.oncomplete=loadImages;
 }
-
-/* 画像拡大表示 */
-function openImageViewer(src) {
-    const viewer = document.getElementById("img-viewer");
-    const img = document.getElementById("img-viewer-img");
-
-    img.src = src;
-    viewer.style.display = "flex";
-    document.body.style.overflow = "hidden";
-}
-
-document.getElementById("img-viewer").onclick = function () {
-    this.style.display = "none";
-    document.body.style.overflow = "auto";
-};
-
-function editImageName(id) {
-    const newName = prompt("新しい名前を入力してください");
-    if (!newName) return;
-
-    const tx = db.transaction("images", "readwrite");
-    const store = tx.objectStore("images");
-
-    store.get(id).onsuccess = function (event) {
-        const data = event.target.result;
-        data.name = newName;
-        store.put(data);
-    };
-
-    tx.oncomplete = loadImages;
-}
-
-function deleteImage(id) {
-    const tx = db.transaction("images", "readwrite");
-    const store = tx.objectStore("images");
-    store.delete(id);
-    tx.oncomplete = loadImages;
-}
+function deleteImage(id){if(!confirm('この画像を削除しますか？'))return;const tx=db.transaction('images','readwrite');tx.objectStore('images').delete(id);tx.oncomplete=loadImages}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeImgModal();closeImageViewer()}});
 </script>
-
 </body>
 </html>
