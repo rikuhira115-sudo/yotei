@@ -378,7 +378,7 @@ function refreshPetSprite(){
  if($('pet-preview'))paintCanvas($('pet-preview'),petState.pixels,PET_SIZE);
 }
 function movePet(){
- const pet=$('pet');if(!pet||petDragging||!petWanderEnabled||!petVisible)return;
+ const pet=$('pet');if(!pet||petDragging||Date.now()<petPauseUntil||!petWanderEnabled||!petVisible)return;
  if(document.querySelector('.modal.open,.menu-sheet.open'))return;
  const margin=12,petSize=54;
  const maxX=Math.max(margin,window.innerWidth-petSize-margin);
@@ -387,15 +387,20 @@ function movePet(){
  pet.style.top=(minY+Math.random()*(maxY-minY))+'px';
  pet.style.transform='scaleX('+(Math.random()>.5?1:-1)+')';
 }
-let petDragging=false,petPointerStart=null,petDidDrag=false;
+let petDragging=false,petPointerStart=null,petDidDrag=false,petPauseUntil=0;
 const roamingPet=$('pet');
 roamingPet.style.touchAction='none';
 roamingPet.addEventListener('pointerdown',e=>{
  if(e.button!==undefined&&e.button!==0)return;
- petDragging=true;petDidDrag=false;roamingPet.classList.add('dragging');
+ // CSS transition中でも、画面上で見えている現在位置を先に取得する
  const rect=roamingPet.getBoundingClientRect();
+ petDragging=true;petDidDrag=false;
+ // 移動アニメーションを止め、見えていた位置をそのまま固定してからドラッグ開始
+ roamingPet.classList.add('dragging');
+ roamingPet.style.left=rect.left+'px';
+ roamingPet.style.top=rect.top+'px';
  petPointerStart={x:e.clientX,y:e.clientY,offsetX:e.clientX-rect.left,offsetY:e.clientY-rect.top};
- roamingPet.setPointerCapture(e.pointerId);
+ try{roamingPet.setPointerCapture(e.pointerId)}catch(error){}
 });
 roamingPet.addEventListener('pointermove',e=>{
  if(!petDragging||!petPointerStart)return;
@@ -409,11 +414,16 @@ roamingPet.addEventListener('pointermove',e=>{
 function finishPetPointer(){
  if(!petDragging)return;
  petDragging=false;roamingPet.classList.remove('dragging');
+ // タップ・ドラッグ直後に自動移動が重ならないよう、少しだけ休止する
+ petPauseUntil=Date.now()+1800;
  if(!petDidDrag)petPetted();
  petPointerStart=null;
 }
 roamingPet.addEventListener('pointerup',finishPetPointer);
-roamingPet.addEventListener('pointercancel',()=>{petDragging=false;roamingPet.classList.remove('dragging');petPointerStart=null});
+roamingPet.addEventListener('pointercancel',()=>{
+ petDragging=false;roamingPet.classList.remove('dragging');
+ petPauseUntil=Date.now()+1800;petPointerStart=null;
+});
 function petPetted(){
  carePet('pat');
  const pet=$('pet');pet.classList.remove('happy');void pet.offsetWidth;pet.classList.add('happy');
