@@ -234,7 +234,7 @@ header{margin:0 0 8px;min-height:44px;justify-content:flex-end}
 /* Polished one-tap pet runner */
 .pet-game-card{gap:9px}
 .pet-game-head h3{letter-spacing:-.03em}
-.pet-game-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:center;text-align:center;padding:8px 5px}
+.pet-game-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center;text-align:center;padding:8px 5px}
 .pet-game-stats span{display:flex;flex-direction:column;gap:3px;font-size:10px}
 .pet-game-stats strong{font-size:17px!important}
 .pet-game-stage{min-height:270px;background:#b8e4f6;border:1px solid var(--line);box-shadow:inset 0 0 0 1px #ffffff22}
@@ -341,10 +341,10 @@ header{margin:0 0 8px;min-height:44px;justify-content:flex-end}
   <div class="pet-game-stats">
    <span>走った距離<strong id="pet-game-distance">0 m</strong></span>
    <span>自己ベスト<strong id="pet-game-best">0 m</strong></span>
-   <span>おやつ<strong id="pet-game-treats">0 個</strong></span>
+   
   </div>
   <div class="pet-game-stage"><canvas id="pet-game-canvas" width="420" height="560" aria-label="走るペットをタップしてジャンプさせ、障害物を避けるゲーム"></canvas></div>
-  <p class="pet-game-help" id="pet-game-help">走ってくる障害物に合わせて、ペットをタップしてジャンプ！</p>
+  <p class="pet-game-help" id="pet-game-help">タップですぐジャンプ！少し押し続けると、ほんの少し高く跳べるよ。</p>
   <button class="primary pet-game-start" id="pet-game-start" type="button" onclick="startPetGame()">▶　スタート！</button>
  </div>
 </div>
@@ -731,15 +731,13 @@ function readPetGameBest(){try{return Math.max(0,Number(localStorage.getItem(PET
 const RUNNER_W=420,RUNNER_H=560,RUNNER_PLAYER_X=91;
 let petGame={
  running:false,raf:0,last:0,distance:0,best:readPetGameBest(),speed:250,spawnTimer:1.65,
- obstacles:[],treats:[],particles:[],treatCount:0,world:0,over:false,
- pressStart:0,pressing:false,jumpPower:0,
+ obstacles:[],particles:[],world:0,over:false,pressing:false,
  player:{y:0,vy:0,grounded:true,coyote:0,buffer:0,runTime:0}
 };
 function runnerGroundY(){return RUNNER_H-82}
 function updatePetGameStats(){
  $('pet-game-distance').textContent=Math.floor(petGame.distance)+' m';
  $('pet-game-best').textContent=petGame.best+' m';
- $('pet-game-treats').textContent=petGame.treatCount+' 個';
 }
 function drawRunnerPet(ctx,x,groundY,jumpY,phase){
  const size=40,unit=size/16,bob=jumpY<2?Math.sin(phase*17)*2:0;
@@ -841,28 +839,15 @@ function drawRunnerObstacle(ctx,o){
  ctx.fillStyle='rgba(255,255,255,.35)';ctx.fillRect(x+o.w*.2,y+o.h*.49,4,3);ctx.fillRect(x+o.w*.73,y+o.h*.33,3,2);
  ctx.restore();
 }
-function drawRunnerTreat(ctx,t){
- const bob=Math.sin(t.phase)*4;
- ctx.save();ctx.translate(t.x,t.y+bob);ctx.shadowColor='#ffe69a';ctx.shadowBlur=13;
- ctx.fillStyle='#fff0ad';ctx.strokeStyle='#fff';ctx.lineWidth=1.5;
- ctx.beginPath();ctx.arc(-6,-4,4,0,Math.PI*2);ctx.arc(0,-8,4,0,Math.PI*2);ctx.arc(6,-4,4,0,Math.PI*2);ctx.arc(0,3,6,0,Math.PI*2);ctx.fill();ctx.stroke();
- ctx.restore();
-}
 function drawRunnerScene(idle=false){
  const canvas=$('pet-game-canvas');if(!canvas)return;
  const ctx=canvas.getContext('2d'),ground=runnerGroundY();
  drawRunnerBackground(ctx);
  petGame.obstacles.forEach(o=>drawRunnerObstacle(ctx,o));
- petGame.treats.forEach(t=>drawRunnerTreat(ctx,t));
  petGame.particles.forEach(p=>{
   ctx.globalAlpha=Math.max(0,p.life/p.maxLife);ctx.fillStyle=p.color;ctx.fillRect(p.x,p.y,p.size,p.size);
  });
  ctx.globalAlpha=1;
- if(petGame.pressing&&petGame.running){
-  ctx.fillStyle='rgba(255,255,255,.68)';ctx.fillRect(18,18,112,7);
-  ctx.fillStyle='#ffd36e';ctx.fillRect(18,18,112*petGame.jumpPower,7);
-  ctx.fillStyle='#fff';ctx.font='11px sans-serif';ctx.textAlign='left';ctx.fillText('ジャンプパワー',18,39);
- }
  drawRunnerPet(ctx,RUNNER_PLAYER_X,ground,-petGame.player.y,petGame.player.runTime);
  if(petGame.player.y< -4){
   ctx.fillStyle='rgba(255,255,255,.9)';ctx.font='bold 12px sans-serif';ctx.textAlign='center';ctx.fillText('JUMP!',RUNNER_PLAYER_X,ground+18);
@@ -877,16 +862,16 @@ function drawRunnerScene(idle=false){
   }else{
    ctx.font='bold 31px sans-serif';ctx.fillText('PET RUN!',RUNNER_W/2,RUNNER_H/2-48);
    ctx.font='16px sans-serif';ctx.fillText('ペットをタップしてジャンプ！',RUNNER_W/2,RUNNER_H/2-8);
-   ctx.font='13px sans-serif';ctx.fillText('障害物をよけて、おやつを集めよう',RUNNER_W/2,RUNNER_H/2+24);
+   ctx.font='13px sans-serif';ctx.fillText('障害物をよけながら走ろう！',RUNNER_W/2,RUNNER_H/2+24);
   }
   ctx.shadowBlur=0;ctx.fillStyle='#fff';ctx.font='12px sans-serif';ctx.fillText('タップでジャンプ ／ スペースキーでもOK',RUNNER_W/2,RUNNER_H/2+62);
  }
 }
 function resetPetGame(){
  petGame.running=false;petGame.over=false;petGame.last=0;petGame.distance=0;petGame.speed=250;petGame.spawnTimer=1.65;
- petGame.obstacles=[];petGame.treats=[];petGame.particles=[];petGame.treatCount=0;petGame.world=0;
- petGame.player={y:0,vy:0,grounded:true,coyote:0,buffer:0,runTime:0};
- updatePetGameStats();$('pet-game-help').textContent='走ってくる障害物に合わせて、ペットをタップしてジャンプ！';
+ petGame.obstacles=[];petGame.particles=[];petGame.world=0;petGame.pressing=false;
+ petGame.player={y:0,vy:0,grounded:true,coyote:0,runTime:0,jumpHeld:false,jumpHoldTime:0};
+ updatePetGameStats();$('pet-game-help').textContent='タップですぐジャンプ！少し押し続けると、ほんの少し高く跳べるよ。';
  $('pet-game-start').disabled=false;$('pet-game-start').textContent='▶　スタート！';
  drawRunnerScene(true);
 }
@@ -900,18 +885,20 @@ function closePetGame(){
 function startPetGame(){
  if(petGame.raf)cancelAnimationFrame(petGame.raf);
  petGame.over=false;petGame.running=true;petGame.last=0;petGame.distance=0;petGame.speed=250;petGame.spawnTimer=1.65;
- petGame.obstacles=[];petGame.treats=[];petGame.particles=[];petGame.treatCount=0;petGame.world=0;
- petGame.player={y:0,vy:0,grounded:true,coyote:0,buffer:0,runTime:0};
+ petGame.obstacles=[];petGame.particles=[];petGame.world=0;petGame.pressing=false;
+ petGame.player={y:0,vy:0,grounded:true,coyote:0,runTime:0,jumpHeld:false,jumpHoldTime:0};
  $('pet-game-start').disabled=true;$('pet-game-start').textContent='走っているよ！';
- $('pet-game-help').textContent='障害物が近づいたらペットをタップ！';
+ $('pet-game-help').textContent='タップですぐジャンプ！少し押し続けると、ほんの少し高く跳べるよ。';
  updatePetGameStats();drawRunnerScene();petGame.raf=requestAnimationFrame(petGameLoop);
 }
-function petRunnerJump(power=0.5){
+function petRunnerJump(){
  if(!petGame.running)return;
  const player=petGame.player;
  if(player.grounded||player.coyote>0){
-  const charge=Math.max(0,Math.min(1,power));
-  player.vy=-(535+charge*175);player.grounded=false;player.coyote=0;player.buffer=0;
+  // Jump immediately. Keeping the button down briefly softens gravity,
+  // allowing a small, continuous adjustment to the jump height.
+  player.vy=-575;player.grounded=false;player.coyote=0;
+  player.jumpHeld=petGame.pressing;player.jumpHoldTime=0;
   for(let i=0;i<5;i++)petGame.particles.push({x:RUNNER_PLAYER_X-10+Math.random()*20,y:runnerGroundY()-4,vx:(Math.random()-.5)*75,vy:-35-Math.random()*55,life:.28,maxLife:.28,size:2+Math.random()*3,color:'#fff0bd'});
  }
 }
@@ -922,15 +909,12 @@ function spawnRunnerObstacle(){
  const width=30+Math.random()*24;
  const height=27+Math.random()*Math.min(24+level/95,54);
  petGame.obstacles.push({x:RUNNER_W+12,w:width,h:height,type:'stone',shade:Math.floor(Math.random()*4)});
- if(Math.random()<.31&&level>65){
-  petGame.treats.push({x:RUNNER_W+105+Math.random()*40,y:runnerGroundY()-(105+Math.random()*35),phase:Math.random()*6.28});
- }
  const minGap=255-difficulty*48,maxGap=455-difficulty*85;
  const gap=minGap+Math.random()*(maxGap-minGap);
  petGame.spawnTimer=gap/petGame.speed;
 }
 function finishPetGame(){
- petGame.running=false;petGame.over=true;
+ petGame.running=false;petGame.over=true;petGame.pressing=false;petGame.player.jumpHeld=false;
  const score=Math.floor(petGame.distance);
  const newRecord=score>petGame.best;
  if(newRecord){petGame.best=score;try{localStorage.setItem(PET_GAME_BEST_KEY,String(score))}catch(e){}}
@@ -948,21 +932,17 @@ function petGameLoop(now){
  petGame.world+=petGame.speed*dt;
  player.runTime+=dt;
  if(player.grounded)player.coyote=.105;else player.coyote=Math.max(0,player.coyote-dt);
- player.buffer=Math.max(0,player.buffer-dt);
- petGame.jumpPower=petGame.pressing?Math.min(1,(now-petGame.pressStart)/420):0;
- if(player.buffer>0&&(player.grounded||player.coyote>0)){
-  player.vy=-625;player.grounded=false;player.coyote=0;player.buffer=0;
- }
  if(!player.grounded){
-  player.vy+=1780*dt;player.y+=player.vy*dt;
+  const gentleLift=player.jumpHeld&&player.vy<0&&player.jumpHoldTime<.16;
+  player.vy+=(gentleLift?1250:1780)*dt;
+  if(gentleLift)player.jumpHoldTime=Math.min(.16,player.jumpHoldTime+dt);
+  player.y+=player.vy*dt;
   if(player.y>=0){player.y=0;player.vy=0;player.grounded=true;player.coyote=.105}
  }
  petGame.spawnTimer-=dt;
  if(petGame.spawnTimer<=0)spawnRunnerObstacle();
  petGame.obstacles.forEach(o=>o.x-=petGame.speed*dt);
- petGame.treats.forEach(t=>{t.x-=petGame.speed*dt*.98;t.phase+=dt*4});
  petGame.obstacles=petGame.obstacles.filter(o=>o.x+o.w>-20);
- petGame.treats=petGame.treats.filter(t=>t.x>-30);
  // Soft dust trail behind the running pet
  if(player.grounded&&Math.random()<.28){
   petGame.particles.push({x:RUNNER_PLAYER_X-17,y:ground-5,vx:-35-Math.random()*30,vy:-10-Math.random()*22,life:.25,maxLife:.25,size:2+Math.random()*2,color:'#fff'});
@@ -976,38 +956,33 @@ function petGameLoop(now){
   const obstacleTop=ground-o.h;
   if(hitX&&playerBottom>obstacleTop+5){finishPetGame();return}
  }
- const playerCenterY=ground+player.y-22;
- for(let i=petGame.treats.length-1;i>=0;i--){
-  const t=petGame.treats[i];
-  if(Math.hypot(t.x-RUNNER_PLAYER_X, t.y-playerCenterY)<29){
-   petGame.treatCount++;petGame.treats.splice(i,1);
-   petGame.particles.push({x:RUNNER_PLAYER_X+12,y:playerCenterY-15,vx:0,vy:-35,life:.5,maxLife:.5,size:4,color:'#ffe69a'});
-  }
- }
  updatePetGameStats();drawRunnerScene();petGame.raf=requestAnimationFrame(petGameLoop);
 }
 const petGameCanvas=$('pet-game-canvas');
-function beginPetJumpCharge(e){
+function beginPetJump(e){
  if(!petGame.running||petGame.pressing)return;
  e.preventDefault();
- petGame.pressing=true;petGame.pressStart=performance.now();petGame.jumpPower=0;
+ petGame.pressing=true;
+ petRunnerJump();
 }
-function releasePetJumpCharge(e){
+function releasePetJump(e){
  if(!petGame.pressing)return;
  if(e)e.preventDefault();
- const held=Math.max(0,performance.now()-petGame.pressStart);
  petGame.pressing=false;
- // A quick tap gives a normal hop; holding briefly gives a slightly higher jump.
- petRunnerJump(Math.min(1,held/420));
- petGame.jumpPower=0;
+ petGame.player.jumpHeld=false;
 }
-petGameCanvas.addEventListener('pointerdown',beginPetJumpCharge);
-petGameCanvas.addEventListener('pointerup',releasePetJumpCharge);
-petGameCanvas.addEventListener('pointercancel',releasePetJumpCharge);
+petGameCanvas.addEventListener('pointerdown',beginPetJump);
+petGameCanvas.addEventListener('pointerup',releasePetJump);
+petGameCanvas.addEventListener('pointercancel',releasePetJump);
 petGameCanvas.addEventListener('contextmenu',e=>e.preventDefault());
 window.addEventListener('keydown',e=>{
  if(!petGame.running)return;
- if(e.code==='Space'||e.code==='ArrowUp'||e.code==='KeyW'){e.preventDefault();petRunnerJump()}
+ if((e.code==='Space'||e.code==='ArrowUp'||e.code==='KeyW')&&!petGame.pressing){
+  e.preventDefault();petGame.pressing=true;petRunnerJump();
+ }
+});
+window.addEventListener('keyup',e=>{
+ if(e.code==='Space'||e.code==='ArrowUp'||e.code==='KeyW')releasePetJump();
 });
 $('pet-game-modal').addEventListener('click',e=>{if(e.target===$('pet-game-modal'))closePetGame()});
 
