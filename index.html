@@ -732,6 +732,7 @@ const RUNNER_W=420,RUNNER_H=560,RUNNER_PLAYER_X=91;
 let petGame={
  running:false,raf:0,last:0,distance:0,best:readPetGameBest(),speed:250,spawnTimer:1.65,
  obstacles:[],treats:[],particles:[],treatCount:0,world:0,over:false,
+ pressStart:0,pressing:false,jumpPower:0,
  player:{y:0,vy:0,grounded:true,coyote:0,buffer:0,runTime:0}
 };
 function runnerGroundY(){return RUNNER_H-82}
@@ -811,30 +812,33 @@ function drawRunnerBackground(ctx){
 function drawRunnerObstacle(ctx,o){
  const x=o.x,y=runnerGroundY()-o.h;
  ctx.save();
- ctx.fillStyle='rgba(35,43,45,.18)';ctx.beginPath();ctx.ellipse(x+o.w/2,runnerGroundY()+2,o.w*.58,4,0,0,Math.PI*2);ctx.fill();
- if(o.type==='log'){
-  ctx.fillStyle='#8f5738';ctx.fillRect(x+2,y+7,o.w-4,o.h-7);
-  ctx.fillStyle='#bd8150';ctx.fillRect(x+5,y+9,o.w-10,5);
-  ctx.fillStyle='#70432f';ctx.fillRect(x+o.w-11,y+9,7,o.h-14);
-  ctx.fillStyle='#e0ad73';ctx.beginPath();ctx.ellipse(x+5,y+o.h/2,o.h*.28,o.h*.35,0,0,Math.PI*2);ctx.fill();
-  ctx.strokeStyle='#815034';ctx.lineWidth=2;ctx.beginPath();ctx.arc(x+5,y+o.h/2,4,0,Math.PI*2);ctx.stroke();
- }else if(o.type==='rock'){
-  ctx.fillStyle='#687781';ctx.beginPath();ctx.moveTo(x+2,runnerGroundY());ctx.lineTo(x+5,y+12);ctx.lineTo(x+o.w*.38,y);ctx.lineTo(x+o.w*.72,y+5);ctx.lineTo(x+o.w-2,y+o.h);ctx.closePath();ctx.fill();
-  ctx.fillStyle='#a8b9bd';ctx.fillRect(x+o.w*.32,y+8,8,5);ctx.fillStyle='#50616c';ctx.fillRect(x+o.w*.65,y+o.h*.55,7,4);
- }else if(o.type==='stump'){
-  ctx.fillStyle='#825039';ctx.fillRect(x+7,y+9,o.w-14,o.h-9);
-  ctx.fillStyle='#c58a59';ctx.fillRect(x+4,y+5,o.w-8,9);
-  ctx.fillStyle='#70452f';ctx.fillRect(x+12,y+8,4,3);ctx.fillRect(x+o.w-17,y+8,4,3);
-  ctx.fillStyle='#447c4d';ctx.fillRect(x+2,y+3,o.w-4,6);
- }else if(o.type==='bush'){
-  ctx.fillStyle='#337b4d';
-  ctx.beginPath();ctx.arc(x+o.w*.25,y+o.h*.58,o.h*.43,0,Math.PI*2);ctx.arc(x+o.w*.53,y+o.h*.38,o.h*.52,0,Math.PI*2);ctx.arc(x+o.w*.8,y+o.h*.61,o.h*.4,0,Math.PI*2);ctx.fill();
-  ctx.fillStyle='#74b96c';ctx.fillRect(x+o.w*.23,y+8,7,5);ctx.fillRect(x+o.w*.62,y+5,6,4);
- }else{
-  ctx.fillStyle='#f1d5a0';ctx.fillRect(x+o.w*.36,y+o.h*.48,5,o.h*.52);
-  ctx.fillStyle='#e46d67';ctx.beginPath();ctx.ellipse(x+o.w*.5,y+o.h*.42,o.w*.52,o.h*.36,0,Math.PI,Math.PI*2);ctx.fill();
-  ctx.fillStyle='#fff4df';ctx.fillRect(x+o.w*.3,y+o.h*.18,4,3);ctx.fillRect(x+o.w*.62,y+o.h*.2,4,3);
- }
+ ctx.fillStyle='rgba(35,43,45,.2)';ctx.beginPath();ctx.ellipse(x+o.w/2,runnerGroundY()+2,o.w*.62,5,0,0,Math.PI*2);ctx.fill();
+ // Every obstacle is a stone; silhouette and markings vary for visual variety.
+ const palette=o.shade||0;
+ const base=['#667783','#77858d','#586b78','#87949a'][palette%4];
+ const light=['#aebbc0','#c0c9c9','#91a4ad','#d0d4cf'][palette%4];
+ const dark=['#40525e','#4e6069','#394c59','#65727a'][palette%4];
+ ctx.fillStyle=base;ctx.beginPath();
+ ctx.moveTo(x+o.w*.04,runnerGroundY()-2);
+ ctx.lineTo(x+o.w*.08,y+o.h*.52);
+ ctx.lineTo(x+o.w*.25,y+o.h*.18);
+ ctx.lineTo(x+o.w*.47,y+o.h*.03);
+ ctx.lineTo(x+o.w*.69,y+o.h*.14);
+ ctx.lineTo(x+o.w*.94,y+o.h*.55);
+ ctx.lineTo(x+o.w*.98,runnerGroundY()-2);
+ ctx.closePath();ctx.fill();
+ ctx.fillStyle=light;ctx.beginPath();
+ ctx.moveTo(x+o.w*.25,y+o.h*.2);ctx.lineTo(x+o.w*.47,y+o.h*.04);
+ ctx.lineTo(x+o.w*.68,y+o.h*.16);ctx.lineTo(x+o.w*.53,y+o.h*.34);
+ ctx.lineTo(x+o.w*.34,y+o.h*.4);ctx.closePath();ctx.fill();
+ ctx.fillStyle=dark;ctx.beginPath();
+ ctx.moveTo(x+o.w*.54,y+o.h*.38);ctx.lineTo(x+o.w*.73,y+o.h*.22);
+ ctx.lineTo(x+o.w*.92,y+o.h*.57);ctx.lineTo(x+o.w*.82,runnerGroundY()-3);
+ ctx.lineTo(x+o.w*.48,runnerGroundY()-3);ctx.closePath();ctx.fill();
+ ctx.strokeStyle='rgba(35,49,57,.55)';ctx.lineWidth=2;
+ ctx.beginPath();ctx.moveTo(x+o.w*.27,y+o.h*.53);ctx.lineTo(x+o.w*.42,y+o.h*.68);ctx.lineTo(x+o.w*.37,y+o.h*.84);ctx.stroke();
+ ctx.beginPath();ctx.moveTo(x+o.w*.67,y+o.h*.42);ctx.lineTo(x+o.w*.59,y+o.h*.57);ctx.stroke();
+ ctx.fillStyle='rgba(255,255,255,.35)';ctx.fillRect(x+o.w*.2,y+o.h*.49,4,3);ctx.fillRect(x+o.w*.73,y+o.h*.33,3,2);
  ctx.restore();
 }
 function drawRunnerTreat(ctx,t){
@@ -854,6 +858,11 @@ function drawRunnerScene(idle=false){
   ctx.globalAlpha=Math.max(0,p.life/p.maxLife);ctx.fillStyle=p.color;ctx.fillRect(p.x,p.y,p.size,p.size);
  });
  ctx.globalAlpha=1;
+ if(petGame.pressing&&petGame.running){
+  ctx.fillStyle='rgba(255,255,255,.68)';ctx.fillRect(18,18,112,7);
+  ctx.fillStyle='#ffd36e';ctx.fillRect(18,18,112*petGame.jumpPower,7);
+  ctx.fillStyle='#fff';ctx.font='11px sans-serif';ctx.textAlign='left';ctx.fillText('ジャンプパワー',18,39);
+ }
  drawRunnerPet(ctx,RUNNER_PLAYER_X,ground,-petGame.player.y,petGame.player.runTime);
  if(petGame.player.y< -4){
   ctx.fillStyle='rgba(255,255,255,.9)';ctx.font='bold 12px sans-serif';ctx.textAlign='center';ctx.fillText('JUMP!',RUNNER_PLAYER_X,ground+18);
@@ -897,26 +906,28 @@ function startPetGame(){
  $('pet-game-help').textContent='障害物が近づいたらペットをタップ！';
  updatePetGameStats();drawRunnerScene();petGame.raf=requestAnimationFrame(petGameLoop);
 }
-function petRunnerJump(){
+function petRunnerJump(power=0.5){
  if(!petGame.running)return;
- petGame.player.buffer=.14;
- if(petGame.player.grounded||petGame.player.coyote>0){
-  petGame.player.vy=-625;petGame.player.grounded=false;petGame.player.coyote=0;petGame.player.buffer=0;
+ const player=petGame.player;
+ if(player.grounded||player.coyote>0){
+  const charge=Math.max(0,Math.min(1,power));
+  player.vy=-(535+charge*175);player.grounded=false;player.coyote=0;player.buffer=0;
   for(let i=0;i<5;i++)petGame.particles.push({x:RUNNER_PLAYER_X-10+Math.random()*20,y:runnerGroundY()-4,vx:(Math.random()-.5)*75,vy:-35-Math.random()*55,life:.28,maxLife:.28,size:2+Math.random()*3,color:'#fff0bd'});
  }
 }
 function spawnRunnerObstacle(){
  const level=petGame.distance;
- const types=level<180?['rock','log','mushroom','bush']:['rock','log','mushroom','bush','stump'];
- const type=types[Math.floor(Math.random()*types.length)];
- const dims={rock:[37,30],log:[49,34],mushroom:[34,39],bush:[46,33],stump:[39,43]};
- const d=dims[type],h=d[1]+Math.min(level/150,5);
- petGame.obstacles.push({x:RUNNER_W+12,w:d[0],h,type});
- if(Math.random()<.34&&level>80){
-  petGame.treats.push({x:RUNNER_W+100,y:runnerGroundY()-116,phase:Math.random()*6.28});
+ const difficulty=Math.min(level/2200,1);
+ // Randomized spacing and stone silhouettes, with a minimum reaction window.
+ const width=30+Math.random()*24;
+ const height=27+Math.random()*Math.min(24+level/95,54);
+ petGame.obstacles.push({x:RUNNER_W+12,w:width,h:height,type:'stone',shade:Math.floor(Math.random()*4)});
+ if(Math.random()<.31&&level>65){
+  petGame.treats.push({x:RUNNER_W+105+Math.random()*40,y:runnerGroundY()-(105+Math.random()*35),phase:Math.random()*6.28});
  }
- const difficulty=Math.min(level/1300,1);
- petGame.spawnTimer=1.48-difficulty*.29+Math.random()*.25;
+ const minGap=255-difficulty*48,maxGap=455-difficulty*85;
+ const gap=minGap+Math.random()*(maxGap-minGap);
+ petGame.spawnTimer=gap/petGame.speed;
 }
 function finishPetGame(){
  petGame.running=false;petGame.over=true;
@@ -930,14 +941,15 @@ function finishPetGame(){
 function petGameLoop(now){
  if(!petGame.running)return;
  const dt=Math.min(.034,Math.max(.001,(now-(petGame.last||now-16))/1000));petGame.last=now;
- const level=Math.min(petGame.distance/1500,1);
- petGame.speed=250+level*235;
+ const level=Math.min(petGame.distance/2600,1);
+ petGame.speed=250+level*390;
  const ground=runnerGroundY(),player=petGame.player;
  petGame.distance+=petGame.speed*dt/34;
  petGame.world+=petGame.speed*dt;
  player.runTime+=dt;
  if(player.grounded)player.coyote=.105;else player.coyote=Math.max(0,player.coyote-dt);
  player.buffer=Math.max(0,player.buffer-dt);
+ petGame.jumpPower=petGame.pressing?Math.min(1,(now-petGame.pressStart)/420):0;
  if(player.buffer>0&&(player.grounded||player.coyote>0)){
   player.vy=-625;player.grounded=false;player.coyote=0;player.buffer=0;
  }
@@ -975,10 +987,24 @@ function petGameLoop(now){
  updatePetGameStats();drawRunnerScene();petGame.raf=requestAnimationFrame(petGameLoop);
 }
 const petGameCanvas=$('pet-game-canvas');
-petGameCanvas.addEventListener('pointerdown',e=>{
- if(!petGame.running)return;
- e.preventDefault();petRunnerJump();
-});
+function beginPetJumpCharge(e){
+ if(!petGame.running||petGame.pressing)return;
+ e.preventDefault();
+ petGame.pressing=true;petGame.pressStart=performance.now();petGame.jumpPower=0;
+}
+function releasePetJumpCharge(e){
+ if(!petGame.pressing)return;
+ if(e)e.preventDefault();
+ const held=Math.max(0,performance.now()-petGame.pressStart);
+ petGame.pressing=false;
+ // A quick tap gives a normal hop; holding briefly gives a slightly higher jump.
+ petRunnerJump(Math.min(1,held/420));
+ petGame.jumpPower=0;
+}
+petGameCanvas.addEventListener('pointerdown',beginPetJumpCharge);
+petGameCanvas.addEventListener('pointerup',releasePetJumpCharge);
+petGameCanvas.addEventListener('pointercancel',releasePetJumpCharge);
+petGameCanvas.addEventListener('contextmenu',e=>e.preventDefault());
 window.addEventListener('keydown',e=>{
  if(!petGame.running)return;
  if(e.code==='Space'||e.code==='ArrowUp'||e.code==='KeyW'){e.preventDefault();petRunnerJump()}
